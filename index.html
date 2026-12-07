@@ -292,7 +292,7 @@ textarea{width:100%;resize:vertical;min-height:120px;line-height:1.55}
 
       <div class="sec" id="t-meme" hidden>
         <div class="card sec" id="netBox"><p class="hint" id="netOff" hidden>Claude 페이지 안에서는 인터넷 검색이 막혀 있어요. <a href="https://raggame.github.io/pet-shortform-editor/" target="_blank" rel="noopener">raggame.github.io/pet-shortform-editor</a> 에서 열면 이 칸으로 스티커를 찾을 수 있어요.</p>
-          <div class="lbl">인터넷 밈 스티커 검색 <small>Powered by GIPHY · 해외 유명 밈 위주</small></div>
+          <div class="lbl">인터넷 밈 스티커 검색 <small>Powered by GIPHY · 강아지·고양이 밈 위주</small></div>
           <div class="qi"><input type="text" id="gkey" placeholder="GIPHY API 키 붙여넣기" autocomplete="off"><button id="gkeySave">저장</button></div>
                     <button id="gAll" class="pri">모든 자막에 맞는 스티커 인터넷에서 찾기</button>
           <div class="qi"><input type="text" id="gq" placeholder="직접 검색 (예: excited dog, love, sleepy)"><button id="gqBtn">검색</button></div>
@@ -630,17 +630,17 @@ const KO2EN=[
 ];
 function q4(text){for(const [re,q] of KO2EN)if(re.test(text))return q;return text}
 const MEMEQ=[
- [/놀라|헉|깜짝|충격|설마|실화|대박/,'surprised pikachu'],[/당황|민망|어색|땀|곤란|괜찮/,'this is fine'],
- [/슬퍼|ㅠ|아쉬|울|서운|가기 ?싫|보고 ?싶/,'crying cat'],[/의심|수상|흠|눈치|몰래/,'side eye'],
+ [/놀라|헉|깜짝|충격|설마|실화|대박/,'shocked dog'],[/당황|민망|어색|땀|곤란|괜찮/,'nervous dog meme'],
+ [/슬퍼|ㅠ|아쉬|울|서운|가기 ?싫|보고 ?싶/,'crying cat'],[/의심|수상|흠|눈치|몰래/,'side eye dog'],
  [/귀여|귀엽|심쿵|애교|아기/,'doge'],[/신나|신난|꼬리|흔들|들떠|룰루|춤/,'vibing cat'],
- [/웃|ㅋ|재밌|장난|황당/,'laughing meme'],[/화|삐|짜증|싫어|흥|버럭/,'angry cat meme'],
- [/졸려|잠|낮잠|피곤|쿨쿨|꿀잠/,'sleepy cat meme'],[/배고|간식|밥|먹|맛있|냠|츄르/,'hungry meme'],
- [/최고|잘했|굿|착해|칭찬|똑똑|성공/,'success kid'],[/궁금|뭐지|왜|갸웃|\?/,'confused math lady'],
- [/뛰|달려|질주|뛰어|우다다/,'running meme'],[/끝|마무리|무사히/,'mission accomplished'],
- [/안녕|반가|만나|등장|왔어/,'hello there'],[/기다|주인|엄마|아빠/,'waiting skeleton'],
- [/산책|출발|가자|나가/,'lets go meme'],[/응가|똥|배변|쉬야/,'poop emoji'],[/물 |마시|목말/,'sip tea meme']
+ [/웃|ㅋ|재밌|장난|황당/,'laughing dog meme'],[/화|삐|짜증|싫어|흥|버럭/,'grumpy cat'],
+ [/졸려|잠|낮잠|피곤|쿨쿨|꿀잠/,'sleepy cat meme'],[/배고|간식|밥|먹|맛있|냠|츄르/,'hungry dog meme'],
+ [/최고|잘했|굿|착해|칭찬|똑똑|성공/,'thumbs up dog'],[/궁금|뭐지|왜|갸웃|\?/,'confused dog head tilt'],
+ [/뛰|달려|질주|뛰어|우다다/,'dog zoomies'],[/끝|마무리|무사히/,'bye bye dog'],
+ [/안녕|반가|만나|등장|왔어/,'hello dog'],[/기다|주인|엄마|아빠/,'waiting dog'],
+ [/산책|출발|가자|나가/,'dog walk'],[/응가|똥|배변|쉬야/,'poop dog'],[/물 |마시|목말/,'dog drinking water']
 ];
-function qFor(text){if(G.meme){for(const [re,q] of MEMEQ)if(re.test(text))return q;const e=q4(text);return e===text?text:e+' meme'}return q4(text)}
+function qFor(text){for(const [re,q] of MEMEQ)if(re.test(text))return q;const e=q4(text);return e===text?'cute dog meme':e}
 function gHint(m){$('#gHint').textContent=m}
 async function gSearch(q,n,off){
   if(!G.key)throw new Error('nokey');
