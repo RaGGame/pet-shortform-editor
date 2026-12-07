@@ -291,6 +291,14 @@ textarea{width:100%;resize:vertical;min-height:120px;line-height:1.55}
       </div>
 
       <div class="sec" id="t-meme" hidden>
+        <div class="card sec" id="netBox"><p class="hint" id="netOff" hidden>Claude 페이지 안에서는 인터넷 검색이 막혀 있어요. <a href="https://raggame.github.io/pet-shortform-editor/" target="_blank" rel="noopener">raggame.github.io/pet-shortform-editor</a> 에서 열면 이 칸으로 스티커를 찾을 수 있어요.</p>
+          <div class="lbl">인터넷 스티커 검색 <small>Powered by GIPHY</small></div>
+          <div class="qi"><input type="text" id="gkey" placeholder="GIPHY API 키 붙여넣기" autocomplete="off"><button id="gkeySave">저장</button></div>
+          <button id="gAll" class="pri">모든 자막에 맞는 스티커 인터넷에서 찾기</button>
+          <div class="qi"><input type="text" id="gq" placeholder="직접 검색 (예: excited dog, love, sleepy)"><button id="gqBtn">검색</button></div>
+          <div class="sgrid" id="gRes"></div>
+          <p class="hint" id="gHint">API 키는 <a href="https://developers.giphy.com/dashboard/" target="_blank" rel="noopener">developers.giphy.com</a>에서 무료로 만들 수 있어요(로그인 후 Create an API Key). 키는 이 컴퓨터의 브라우저에만 저장돼요. 인터넷 검색은 받은 파일로 열었을 때만 동작하고, Claude 페이지 안에서는 막혀 있어요.</p>
+        </div>
         <div class="card sec" id="stkSel" hidden>
           <div class="lbl">선택한 밈 <small id="stkInfo"></small></div>
           <label class="lbl">크기 <input type="range" id="stkW" min="8" max="95" step="1" style="max-width:60%"></label>
@@ -300,19 +308,11 @@ textarea{width:100%;resize:vertical;min-height:120px;line-height:1.55}
         <div class="lbl">자막별 추천 <small>누르면 그 자막이 나올 때 같이 붙어요</small></div>
         <button id="aiRec" hidden>Claude에게 자막 보고 다시 골라달라고 하기</button>
         <div class="list" id="recList"></div>
-        <div class="card sec" id="netBox">
-          <div class="lbl">인터넷 스티커 검색 <small>Powered by GIPHY</small></div>
-          <div class="qi"><input type="text" id="gkey" placeholder="GIPHY API 키 붙여넣기" autocomplete="off"><button id="gkeySave">저장</button></div>
-          <button id="gAll" class="pri">모든 자막에 맞는 스티커 인터넷에서 찾기</button>
-          <div class="qi"><input type="text" id="gq" placeholder="직접 검색 (예: excited dog, love, sleepy)"><button id="gqBtn">검색</button></div>
-          <div class="sgrid" id="gRes"></div>
-          <p class="hint" id="gHint">API 키는 <a href="https://developers.giphy.com/dashboard/" target="_blank" rel="noopener">developers.giphy.com</a>에서 무료로 만들 수 있어요(로그인 후 Create an API Key). 키는 이 컴퓨터의 브라우저에만 저장돼요. 인터넷 검색은 받은 파일로 열었을 때만 동작하고, Claude 페이지 안에서는 막혀 있어요.</p>
-        </div>
         <div class="lbl">전체 밈 <small>누르면 지금 위치에 2초</small></div>
         <div class="sgrid" id="stkGrid"></div>
         <button id="memeAdd">내 밈짤 넣기</button>
         <input type="file" id="memeFile" accept="image/*" multiple hidden>
-        <p class="hint">인터넷에서 밈짤을 자동으로 찾아오는 건 이 페이지에서 할 수 없어서, 기본 반응 스티커와 직접 넣은 밈짤 중에서 자막에 맞는 걸 골라 추천해요. 넣은 밈짤은 이 창을 닫으면 다시 넣어야 해요.</p>
+        <p class="hint">넣은 밈짤은 이 창을 닫으면 다시 넣어야 해요.</p>
       </div>
 
       <div class="sec" id="t-timing" hidden>
@@ -658,7 +658,7 @@ $('#gAll').addEventListener('click',async()=>{
   b.disabled=false;b.textContent='모든 자막에 맞는 스티커 인터넷에서 찾기';
 });
 syncG();
-if(window.claude)$('#netBox').hidden=true;
+if(!G.on){$('#netOff').hidden=false;['#gkey','#gkeySave','#gAll','#gq','#gqBtn'].forEach(x=>$(x).disabled=true)}
 
 if(window.claude&&window.claude.use)window.claude.use('sample').then(sm=>{if(sm){sampler=sm;$('#aiRec').hidden=false}}).catch(()=>{});
 
@@ -826,7 +826,7 @@ let tool='text';
 function openTool(t,show){
   if(mobile()&&!show&&tool===t&&document.body.classList.contains('sheet')){closeSheet();return}
   tool=t;$$('#tools button').forEach(b=>b.classList.toggle('cur',b.dataset.tool===t));
-  $$('.insp .sec').forEach(s=>s.hidden=s.id!=='t-'+t);$('#ihT').textContent=TOOLN[t];
+  $$('.insp > .sec').forEach(s=>s.hidden=s.id!=='t-'+t);$('#ihT').textContent=TOOLN[t];
   if(mobile())document.body.classList.add('sheet');$('#insp').scrollTop=0;
 }
 function closeSheet(){document.body.classList.remove('sheet');$$('#tools button').forEach(b=>b.classList.remove('cur'));renderTL()}
