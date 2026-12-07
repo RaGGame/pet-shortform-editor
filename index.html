@@ -1063,10 +1063,10 @@ async function exportVideo(){
   $('#ex').hidden=false;$('#exh').textContent='내보내는 중';$('#exv').hidden=true;$('#exsave').hidden=true;$('#exbarW').hidden=false;$('#excancel').textContent='취소';$('#exbar').style.width='0';
   $('#exp').textContent='영상을 처음부터 끝까지 재생하며 녹화해요 ('+fmt(total())+' 걸려요). 이 탭을 열어둔 채 기다려 주세요.';
   try{await document.fonts.load(fontCss(O.size))}catch(e){}
-  const stream=cv.captureStream(30);
+  const stream=cv.captureStream(30);try{stream.getVideoTracks().forEach(t=>t.contentHint='detail')}catch(e){}
   if(S.clips.some(c=>c.src!=='demo')&&!O.mute){const as=hookAudio();if(as)as.getAudioTracks().forEach(t=>stream.addTrack(t))}
   const chunks=[];
-  try{rec=new MediaRecorder(stream,{mimeType:mime||undefined,videoBitsPerSecond:8e6,audioBitsPerSecond:160000})}catch(e){$('#exp').textContent='녹화를 시작하지 못했어요: '+e.message;return}
+  try{rec=new MediaRecorder(stream,{mimeType:mime||undefined,videoBitsPerSecond:20e6,audioBitsPerSecond:160000})}catch(e){$('#exp').textContent='녹화를 시작하지 못했어요: '+e.message;return}
   rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
   rec.onstop=()=>{clearInterval(exTimer);exporting=false;stream.getVideoTracks().forEach(t=>t.stop());if(cancelled){$('#ex').hidden=true;return}
     outBlob=new Blob(chunks,{type:mime||'video/webm'});const v=$('#exv');if(v.src)URL.revokeObjectURL(v.src);v.src=URL.createObjectURL(outBlob);v.hidden=false;
