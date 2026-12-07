@@ -306,10 +306,10 @@ textarea{width:100%;resize:vertical;min-height:120px;line-height:1.55}
           <p class="hint">미리보기에서 끌어 옮기고, 마우스 휠로 크기를 바꿀 수도 있어요.</p>
         </div>
         <div class="lbl">자막별 추천 <small>누르면 그 자막이 나올 때 같이 붙어요</small></div>
-        <button id="aiRec" hidden>Claude에게 자막 보고 다시 골라달라고 하기</button>
         <div class="list" id="recList"></div>
-        <div class="lbl">전체 밈 <small>누르면 지금 위치에 2초</small></div>
+        <div class="lbl">강아지·고양이 밈 <small>Powered by GIPHY · 누르면 지금 위치에 2초</small></div>
         <div class="sgrid" id="stkGrid"></div>
+        <button id="gMore">밈 더 보기</button>
         <button id="memeAdd">내 밈짤 넣기</button>
         <input type="file" id="memeFile" accept="image/*" multiple hidden>
         <p class="hint">넣은 밈짤은 이 창을 닫으면 다시 넣어야 해요.</p>
@@ -363,7 +363,10 @@ let idn=1;const uid=()=>'i'+(idn++)+Date.now().toString(36);
 const store={get(k,d){try{const v=localStorage.getItem('pse-'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('pse-'+k,JSON.stringify(v))}catch(e){}}};
 const mobile=()=>matchMedia('(max-width:979px)').matches;
 
-const O=Object.assign({font:'Insta',size:86,y:76,preset:0,fit:'cover',cps:6,min:1.2,max:5,fade:0,lag:0.2,trimPrev:true,rip:true,mute:false},store.get('opts',{}));if(!O.v2){O.fade=0;O.v2=1}if(!O.v3){O.font='Insta';O.v3=1}
+const O=Object.assign({font:'Insta',size:86,y:70,preset:0,fit:'cover',cps:6,min:1.2,max:5,fade:0,lag:0.2,trimPrev:true,rip:true,mute:false},store.get('opts',{}));if(!O.v2){O.fade=0;O.v2=1}if(!O.v3){O.font='Insta';O.v3=1}if(!O.v4){if(O.y==76)O.y=70;O.v4=1}
+// 쇼츠/릴스 자막 자석 높이 (자막 아래끝 기준, 화면 위에서 %)
+const MAG=[{y:70,t:'추천 · 쇼츠 하단 UI 바로 위'},{y:55,t:'화면 가운데'},{y:28,t:'상단'}];
+const magY=y=>{for(const m of MAG)if(Math.abs(y-m.y)<2.2)return m;return null};
 const fontCss=(sz,f=O.font)=>f==='Insta'?`600 ${sz}px Pretendard,"Apple SD Gothic Neo","Noto Sans KR",sans-serif`:`${sz}px "${f}",Pretendard,sans-serif`;
 let S={clips:[{id:'demo',src:'demo',name:'샘플 화면',in:0,out:12,speed:1}],subs:[],stks:[]};
 const media={},images={},thumbs={};let T=0,playing=false,cur=0,dirty=true,last=0,endCb=null,exporting=false,hist=[],fut=[],dl=null,wantScroll=true,pps=60;
@@ -459,6 +462,12 @@ function draw(){
   for(const s of S.subs)if(!(tin&&(tin.s===s||(!tin.s&&O.trimPrev&&s.start<tin.at&&s.start+s.dur>tin.at))))drawSub(s,T);
   if(tin){const v=$('#tinI').value.trim();if(v)drawSub({id:'_d',text:v,x:tin.s?tin.s.x:undefined,y:tin.s?tin.s.y:undefined,...tin.st,start:T-9,dur:99},T)}
   if(sd&&sd.s&&sd.moved&&!exporting){const b=boxes.get(sd.s.id);cx.save();cx.strokeStyle='rgba(255,255,255,.9)';cx.lineWidth=4;cx.setLineDash([18,12]);
+    if(!isStk(sd.s)){cx.setLineDash([]);cx.fillStyle='rgba(255,77,109,.13)';cx.fillRect(0,H*0.8,W,H*0.2);cx.fillRect(W*0.87,H*0.5,W*0.13,H*0.3);
+      cx.font='600 30px Pretendard,sans-serif';cx.textBaseline='top';cx.textAlign='left';cx.fillStyle='rgba(255,255,255,.75)';cx.fillText('쇼츠 제목·버튼에 가리는 영역',30,H*0.8+18);
+      cx.lineWidth=4;cx.setLineDash([22,14]);cx.textBaseline='bottom';
+      for(const m of MAG){const on=sd.magY===m;cx.strokeStyle=on?'#ffd13d':'rgba(255,209,61,.55)';cx.lineWidth=on?6:4;cx.beginPath();cx.moveTo(0,H*m.y/100);cx.lineTo(W,H*m.y/100);cx.stroke();
+        cx.fillStyle=on?'#ffd13d':'rgba(255,209,61,.8)';cx.font=(on?'700 ':'600 ')+'38px Pretendard,sans-serif';cx.fillText((on?'🧲 ':'')+m.t,30,H*m.y/100-10)}
+      cx.lineWidth=4;cx.setLineDash([18,12]);cx.strokeStyle='rgba(255,255,255,.9)'}
     if(b)cx.strokeRect(b[0],b[1],b[2]-b[0],b[3]-b[1]);if(sd.snap){cx.strokeStyle='#ff4d6d';cx.beginPath();cx.moveTo(W/2,0);cx.lineTo(W/2,H);cx.stroke()}cx.restore()}
 }
 function cvPt(e){const r=cv.getBoundingClientRect();return{r,x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H}}
@@ -476,8 +485,9 @@ cv.addEventListener('pointermove',e=>{
   if(!sd){cv.style.cursor=hitSub(cvPt(e))?'move':'pointer';return}
   if(!sd.s)return;const mx=e.clientX-sd.x,my=e.clientY-sd.y;if(!sd.moved&&Math.hypot(mx,my)<4)return;
   if(!sd.moved){commit();sd.moved=true}
-  let nx=clamp(sd.ox+mx/sd.r.width*100,8,92);const ny=clamp(sd.oy+my/sd.r.height*100,8,98);
-  sd.snap=Math.abs(nx-50)<3;if(sd.snap)nx=50;sd.s.x=r2(nx);sd.s.y=r2(ny);dirty=true;
+  let nx=clamp(sd.ox+mx/sd.r.width*100,8,92);let ny=clamp(sd.oy+my/sd.r.height*100,8,98);
+  sd.snap=Math.abs(nx-50)<3;if(sd.snap)nx=50;
+  if(!isStk(sd.s)){const m=magY(ny);if(m&&m!==sd.magY&&navigator.vibrate)try{navigator.vibrate(8)}catch(_){}sd.magY=m;if(m)ny=m.y}sd.s.x=r2(nx);sd.s.y=r2(ny);dirty=true;
 });
 const endSd=e=>{if(!sd)return;const d=sd;sd=null;dirty=true;
   if(e.type!=='pointerup')return;
@@ -579,12 +589,22 @@ function stkImgTag(key){const o=stkOf(key);return o&&/^(data:|blob:|https:)/.tes
 function renderMeme(){
   const sel=S.stks.find(k=>k.id===selStk);$('#stkSel').hidden=!sel;
   if(sel){$('#stkInfo').textContent=(stkOf(sel.key)?.name||'')+' · '+fmt(sel.start)+'부터 '+sel.dur.toFixed(1)+'초';$('#stkW').value=sel.w}
-  $('#recList').innerHTML=S.subs.length?S.subs.map(s=>{const picks=[...(netRecs[s.id]||[]),...(aiRecs[s.id]||localRecs(s.text))].filter(k=>STK[k]);
-    return `<div class="rec" data-id="${s.id}"><b>${fmt(s.start)} ${esc(s.text)}</b>${G.on?`<div class="qi"><input type="text" data-q value="${esc(netQ[s.id]??qFor(s.text))}" aria-label="스티커 검색어"><button data-requery>${netRecs[s.id]?'다른 스티커':'스티커 찾기'}</button></div>`:''}<div class="pk">${picks.length?picks.map(k=>`<button data-pick="${esc(k)}" title="${esc(STK[k].name)}">${stkImgTag(k)}</button>`).join(''):'<span class="hint">딱 맞는 걸 못 찾았어요. 아래 전체 밈에서 골라보세요.</span>'}</div></div>`}).join(''):'<p class="hint">자막을 넣으면 자막마다 어울리는 밈을 추천해 드려요.</p>';
-  $('#stkGrid').innerHTML=Object.keys(STK).filter(k=>!STK[k].net).map(k=>`<button class="sg" data-add="${esc(k)}" title="${esc(STK[k].name)}">${stkImgTag(k)}</button>`).join('');
+  $('#recList').innerHTML=S.subs.length?S.subs.map(s=>{const picks=(netRecs[s.id]||[]).filter(k=>STK[k]);
+    return `<div class="rec" data-id="${s.id}"><b>${fmt(s.start)} ${esc(s.text)}</b>${G.on?`<div class="qi"><input type="text" data-q value="${esc(netQ[s.id]??qFor(s.text))}" aria-label="스티커 검색어"><button data-requery>${netRecs[s.id]?'다른 스티커':'스티커 찾기'}</button></div>`:''}<div class="pk">${picks.length?picks.map(k=>`<button data-pick="${esc(k)}" title="${esc(STK[k].name)}">${stkImgTag(k)}</button>`).join(''):`<span class="hint">${!G.on?'GIPHY 밈은 사이트 버전에서 나와요.':!G.key?'GIPHY API 키를 넣으면 채워져요.':!netRecs[s.id]?'찾는 중...':'결과가 없어요. 검색어를 바꿔보세요.'}</span>`}</div></div>`}).join(''):'<p class="hint">자막을 넣으면 자막마다 어울리는 밈을 추천해 드려요.</p>';
+  $('#stkGrid').innerHTML=[...gGrid,...Object.keys(STK).filter(k=>k.startsWith('u:'))].filter(k=>STK[k]).map(k=>`<button class="sg" data-add="${esc(k)}" title="${esc(STK[k].name)}">${stkImgTag(k)}</button>`).join('')||`<span class="hint">${!G.on?'GIPHY 밈은 raggame.github.io/pet-shortform-editor 에서 열면 나와요.':!G.key?'위에 GIPHY API 키를 넣으면 강아지·고양이 밈으로 채워져요.':'불러오는 중...'}</span>`;
+  autoNet();
 }
+// GIPHY 자동 채우기: 자막별 추천 + 강아지·고양이 밈 목록
+const gGrid=[],netBusy={};let gGridOff=0,gGridBusy=false,netRun=false;
+const GRIDQ=['dog meme','cat meme','funny dog','funny cat','dog reaction','cat reaction'];
+async function gGridLoad(){if(!G.on||!G.key||gGridBusy)return;gGridBusy=true;try{const q=GRIDQ[Math.floor(gGridOff/12)%GRIDQ.length],off=Math.floor(gGridOff/(12*GRIDQ.length))*12;gGridOff+=12;const ks=await gSearch(q,12,off);for(const k of ks)if(!gGrid.includes(k))gGrid.push(k)}catch(e){gErr(e)}gGridBusy=false;renderMeme()}
+async function autoNet(){if(!G.on||!G.key||netRun)return;if(!gGridOff)gGridLoad();
+  const s=S.subs.find(x=>!netRecs[x.id]&&!netBusy[x.id]);if(!s)return;netRun=true;netBusy[s.id]=1;
+  try{const q=netQ[s.id]??qFor(s.text);netQ[s.id]=q;netOff[s.id]=0;netRecs[s.id]=await gSearch(q,3)}catch(e){netRecs[s.id]=[];gErr(e)}
+  netRun=false;setTimeout(renderMeme,250)}
 $('#recList').addEventListener('click',async e=>{const b=e.target.closest('[data-pick]');if(!b)return;const s=S.subs.find(x=>x.id===b.closest('.rec').dataset.id);if(!s)return;if(!await ensureNet(b.dataset.pick))return;addStk(b.dataset.pick,s.start,s.dur,{y:s.y??O.y});pause();seek(s.start+0.05);toast('밈을 붙였어요. 미리보기에서 끌어 옮길 수 있어요')});
-$('#stkGrid').addEventListener('click',e=>{const b=e.target.closest('[data-add]');if(!b)return;addStk(b.dataset.add,T,2);pause();seek(T)});
+$('#stkGrid').addEventListener('click',async e=>{const b=e.target.closest('[data-add]');if(!b)return;if(!await ensureNet(b.dataset.add))return;addStk(b.dataset.add,T,2);pause();seek(T)});
+$('#gMore').addEventListener('click',()=>{if(!G.on||!G.key)return toast(G.on?'먼저 GIPHY API 키를 넣어주세요':'사이트 버전에서만 GIPHY 밈을 불러올 수 있어요');gGridLoad()});
 $('#stkW').addEventListener('pointerdown',()=>commit());
 $('#stkW').addEventListener('input',e=>{const k=S.stks.find(x=>x.id===selStk);if(k){k.w=+e.target.value;dirty=true}});
 $('#stkDel').addEventListener('click',()=>{commit();S.stks=S.stks.filter(k=>k.id!==selStk);selStk=null;renderTL();renderMeme();dirty=true});
@@ -595,26 +615,13 @@ $('#memeFile').addEventListener('change',async e=>{
   const files=[...e.target.files];e.target.value='';let n=0;
   for(const f of files){const url=URL.createObjectURL(f),img=new Image();img.src=url;try{await img.decode()}catch(err){toast(f.name+' 그림을 열 수 없어요');continue}
     const key='u:'+(++memeN),name=f.name.replace(/\.[^.]+$/,'');STK[key]={name,tags:name.split(/[\s_\-.,]+/).filter(Boolean),img,src:url,file:f};if(/gif|webp/.test(f.type))decodeAnim(f,f.type).then(a=>{if(a){STK[key].anim=a;dirty=true}});n++;describeMeme(key)}
-  if(n){renderMeme();toast('밈짤 '+n+'개를 넣었어요. 자막별 추천에도 들어가요')}
+  if(n){renderMeme();toast('밈짤 '+n+'개를 넣었어요. 밈 목록에 있어요')}
 });
 async function describeMeme(key){
   if(!sampler)return;try{const lim=await sampler.limits();if(!lim||!lim.images)return;
     const r=await sampler('이 밈 이미지가 어떤 상황이나 감정에 어울리는지 한국어 키워드 8개를 공백으로만 구분해서 답해. 다른 말은 하지 마.',{images:[STK[key].file],modelTier:'quick'});
     STK[key].desc=(r.text||'').trim().slice(0,200);STK[key].tags.push(...STK[key].desc.split(/\s+/));renderMeme()}catch(e){}
 }
-$('#aiRec').addEventListener('click',async()=>{
-  if(!sampler||!S.subs.length)return;const b=$('#aiRec');b.disabled=true;b.textContent='Claude가 고르는 중...';
-  try{
-    const cat=Object.keys(STK).filter(k=>!STK[k].net).map(k=>`${k}: ${STK[k].name} (${(STK[k].desc||STK[k].tags.join(' ')).slice(0,120)})`).join('\n');
-    const subs=S.subs.map(s=>`${s.id}: ${s.text}`).join('\n');
-    const prompt=`강아지 펫시터가 돌봄 영상을 숏폼으로 편집하고 있어. 자막마다 분위기에 맞는 반응 스티커나 밈을 아래 목록에서 최대 3개, 잘 어울리는 순서로 골라줘. 어울리는 게 없으면 빈 배열.\n\n[목록: 키: 이름 (설명)]\n${cat}\n\n[자막: id: 내용]\n${subs}\n\nJSON만 답해. 형식: {"recs":[{"id":"자막 id","picks":["키","키"]}]}`;
-    const r=await sampler(prompt,{modelTier:'quick'});const m=(r.text||'').match(/\{[\s\S]*\}/);if(!m)throw new Error('형식');
-    const j=JSON.parse(m[0]);aiRecs={};for(const x of j.recs||[])if(x&&typeof x.id==='string'&&Array.isArray(x.picks))aiRecs[x.id]=x.picks.filter(k=>typeof k==='string'&&STK[k]).slice(0,3);
-    renderMeme();toast('Claude가 자막마다 밈을 골랐어요');
-  }catch(e){toast(e&&e.code==='rate_limited'?'잠시 후 다시 눌러주세요':'추천을 받지 못했어요. 키워드 추천을 대신 보여드려요')}
-  b.disabled=false;b.textContent='Claude에게 자막 보고 다시 골라달라고 하기';
-});
-
 // ---------- internet meme search (GIPHY) ----------
 const G={key:store.get('gkey',''),type:'stickers',on:!window.claude,meme:true};const netQ={},netOff={};
 const KO2EN=[
@@ -669,7 +676,7 @@ async function ensureNet(key){
 }
 function gErr(e){const m=e&&e.message;gHint(m==='nokey'?'먼저 GIPHY API 키를 넣고 저장해 주세요.':m==='badkey'?'API 키가 맞지 않아요. 다시 확인해 주세요.':m==='limit'?'검색 횟수 한도에 걸렸어요. 잠시 후 다시 해주세요.':m==='blocked'?'인터넷 검색이 막혀 있어요. Claude 페이지 안에서는 안 되고, 받은 파일을 브라우저로 열어야 해요.':'검색하지 못했어요. 인터넷 연결을 확인해 주세요.')}
 function syncG(){$('#gkey').value=G.key?'••••••••'+G.key.slice(-4):''}
-$('#gkeySave').addEventListener('click',()=>{const v=$('#gkey').value.trim();if(!v||v.startsWith('••'))return;G.key=v;store.set('gkey',v);syncG();gHint('키를 저장했어요. 이제 검색할 수 있어요.')});
+$('#gkeySave').addEventListener('click',()=>{const v=$('#gkey').value.trim();if(!v||v.startsWith('••'))return;G.key=v;store.set('gkey',v);syncG();gHint('키를 저장했어요. 강아지·고양이 밈으로 채우는 중이에요.');renderMeme()});
 async function gDirect(){const q=$('#gq').value.trim();if(!q)return;gHint('찾는 중...');try{const ks=await gSearch(q,18);$('#gRes').innerHTML=ks.map(k=>`<button class="sg" data-net="${esc(k)}" title="${esc(STK[k].name)}">${stkImgTag(k)}</button>`).join('')||'<span class="hint">결과가 없어요.</span>';gHint(ks.length+'개 찾았어요. 누르면 지금 위치에 2초 동안 붙어요.')}catch(e){gErr(e)}}
 $('#gqBtn').addEventListener('click',gDirect);
 $('#gq').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();gDirect()}});
@@ -679,13 +686,13 @@ $('#recList').addEventListener('click',async e=>{const b=e.target.closest('[data
   try{netRecs[id]=await gSearch(q,3,netOff[id]);if(!netRecs[id].length){netOff[id]=0;toast('더 이상 결과가 없어요. 검색어를 바꿔보세요')}}catch(err){gErr(err)}renderMeme()});
 $('#gAll').addEventListener('click',async()=>{
   if(!S.subs.length)return toast('먼저 자막을 넣어주세요');const b=$('#gAll');b.disabled=true;let n=0;
-  try{for(const s of S.subs){b.textContent=`찾는 중 ${++n}/${S.subs.length}`;const q=netQ[s.id]??qFor(s.text);netQ[s.id]=q;netOff[s.id]=0;netRecs[s.id]=await gSearch(q,3);renderMeme()}gHint('자막마다 인터넷 스티커를 3개씩 찾아 추천 목록 맨 앞에 넣었어요.')}catch(e){gErr(e)}
+  try{for(const s of S.subs){b.textContent=`찾는 중 ${++n}/${S.subs.length}`;const q=netQ[s.id]??qFor(s.text);netQ[s.id]=q;netOff[s.id]=0;netRecs[s.id]=await gSearch(q,3);renderMeme()}gHint('자막마다 GIPHY 스티커를 3개씩 다시 찾았어요.')}catch(e){gErr(e)}
   b.disabled=false;b.textContent='모든 자막에 맞는 스티커 인터넷에서 찾기';
 });
 syncG();
 if(!G.on){$('#netOff').hidden=false;['#gkey','#gkeySave','#gAll','#gq','#gqBtn'].forEach(x=>$(x).disabled=true)}
 
-if(window.claude&&window.claude.use)window.claude.use('sample').then(sm=>{if(sm){sampler=sm;$('#aiRec').hidden=false}}).catch(()=>{});
+
 
 // subtitles
 function addSub(text,st,sty){setTimeout(renderMeme,0);
@@ -872,7 +879,7 @@ function syncOpts(){
   store.set('opts',O);
 }
 const num=(id,k)=>$(id).addEventListener('input',e=>{O[k]=+e.target.value;if(k==='min'&&O.min>O.max)O.max=O.min;if(k==='max'&&O.max<O.min)O.min=O.max;if(['cps','min','max'].includes(k)){recalcAuto();renderSubs();renderTL()}syncOpts();dirty=true});
-num('#size','size');num('#ypos','y');num('#cps','cps');num('#min','min');num('#max','max');num('#fade','fade');num('#lag','lag');
+num('#size','size');num('#ypos','y');$('#ypos').addEventListener('input',e=>{const m=magY(+e.target.value);if(m&&+e.target.value!==m.y){e.target.value=m.y;e.target.dispatchEvent(new Event('input'))}});num('#cps','cps');num('#min','min');num('#max','max');num('#fade','fade');num('#lag','lag');
 $('#font').addEventListener('change',e=>{O.font=e.target.value;document.fonts&&document.fonts.load(fontCss(80)).then(()=>dirty=true);syncOpts();dirty=true});
 $('#presets').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b){O.preset=+b.dataset.p;syncOpts();dirty=true}});
 $('#posReset').addEventListener('click',()=>{if(!S.subs.some(s=>s.x!=null||s.y!=null))return toast('따로 옮긴 자막이 없어요');commit();for(const s of S.subs){delete s.x;delete s.y}dirty=true;toast('모든 자막을 기본 위치로 돌렸어요')});
@@ -965,7 +972,7 @@ $('#exsave').addEventListener('click',async()=>{
 if(window.claude&&window.claude.use)window.claude.use('downloads').then(d=>{dl=d}).catch(()=>{});
 
 // boot
-S.stks=[{id:uid(),key:'b:heart',start:3.4,dur:2,x:70,y:30,w:30,sample:true}];
+S.stks=[];
 S.subs=[{t:'오늘의 산책 친구, 보리예요',s:0.6},{t:'꼬리가 멈추질 않아요',s:3.4},{t:'하루 종일 뛰어놀았어요',s:7}].map(o=>({id:uid(),text:o.t,start:o.s,dur:autoDur(o.t),auto:true,sample:true}));
 demoThumbs();syncOpts();renderAll();
 if(!mobile())openTool('text',true);
