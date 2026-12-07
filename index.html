@@ -294,6 +294,7 @@ textarea{width:100%;resize:vertical;min-height:120px;line-height:1.55}
         <div class="card sec" id="netBox"><p class="hint" id="netOff" hidden>Claude 페이지 안에서는 인터넷 검색이 막혀 있어요. <a href="https://raggame.github.io/pet-shortform-editor/" target="_blank" rel="noopener">raggame.github.io/pet-shortform-editor</a> 에서 열면 이 칸으로 스티커를 찾을 수 있어요.</p>
           <div class="lbl">인터넷 스티커 검색 <small>Powered by GIPHY</small></div>
           <div class="qi"><input type="text" id="gkey" placeholder="GIPHY API 키 붙여넣기" autocomplete="off"><button id="gkeySave">저장</button></div>
+          <label class="check"><input type="checkbox" id="gMeme"> 해외 유명 밈 위주로 찾기 (this is fine, 우는 고양이 등)</label>
           <button id="gAll" class="pri">모든 자막에 맞는 스티커 인터넷에서 찾기</button>
           <div class="qi"><input type="text" id="gq" placeholder="직접 검색 (예: excited dog, love, sleepy)"><button id="gqBtn">검색</button></div>
           <div class="sgrid" id="gRes"></div>
@@ -569,7 +570,7 @@ function renderMeme(){
   const sel=S.stks.find(k=>k.id===selStk);$('#stkSel').hidden=!sel;
   if(sel){$('#stkInfo').textContent=(stkOf(sel.key)?.name||'')+' · '+fmt(sel.start)+'부터 '+sel.dur.toFixed(1)+'초';$('#stkW').value=sel.w}
   $('#recList').innerHTML=S.subs.length?S.subs.map(s=>{const picks=[...(netRecs[s.id]||[]),...(aiRecs[s.id]||localRecs(s.text))].filter(k=>STK[k]);
-    return `<div class="rec" data-id="${s.id}"><b>${fmt(s.start)} ${esc(s.text)}</b>${G.on?`<div class="qi"><input type="text" data-q value="${esc(netQ[s.id]??q4(s.text))}" aria-label="스티커 검색어"><button data-requery>${netRecs[s.id]?'다른 스티커':'스티커 찾기'}</button></div>`:''}<div class="pk">${picks.length?picks.map(k=>`<button data-pick="${esc(k)}" title="${esc(STK[k].name)}">${stkImgTag(k)}</button>`).join(''):'<span class="hint">딱 맞는 걸 못 찾았어요. 아래 전체 밈에서 골라보세요.</span>'}</div></div>`}).join(''):'<p class="hint">자막을 넣으면 자막마다 어울리는 밈을 추천해 드려요.</p>';
+    return `<div class="rec" data-id="${s.id}"><b>${fmt(s.start)} ${esc(s.text)}</b>${G.on?`<div class="qi"><input type="text" data-q value="${esc(netQ[s.id]??qFor(s.text))}" aria-label="스티커 검색어"><button data-requery>${netRecs[s.id]?'다른 스티커':'스티커 찾기'}</button></div>`:''}<div class="pk">${picks.length?picks.map(k=>`<button data-pick="${esc(k)}" title="${esc(STK[k].name)}">${stkImgTag(k)}</button>`).join(''):'<span class="hint">딱 맞는 걸 못 찾았어요. 아래 전체 밈에서 골라보세요.</span>'}</div></div>`}).join(''):'<p class="hint">자막을 넣으면 자막마다 어울리는 밈을 추천해 드려요.</p>';
   $('#stkGrid').innerHTML=Object.keys(STK).filter(k=>!STK[k].net).map(k=>`<button class="sg" data-add="${esc(k)}" title="${esc(STK[k].name)}">${stkImgTag(k)}</button>`).join('');
 }
 $('#recList').addEventListener('click',async e=>{const b=e.target.closest('[data-pick]');if(!b)return;const s=S.subs.find(x=>x.id===b.closest('.rec').dataset.id);if(!s)return;if(!await ensureNet(b.dataset.pick))return;addStk(b.dataset.pick,s.start,s.dur,{y:s.y??O.y});pause();seek(s.start+0.05);toast('밈을 붙였어요. 미리보기에서 끌어 옮길 수 있어요')});
@@ -605,7 +606,7 @@ $('#aiRec').addEventListener('click',async()=>{
 });
 
 // ---------- internet meme search (GIPHY) ----------
-const G={key:store.get('gkey',''),type:'stickers',on:!window.claude};const netQ={},netOff={};
+const G={key:store.get('gkey',''),type:'stickers',on:!window.claude,meme:store.get('gmeme',true)};const netQ={},netOff={};
 const KO2EN=[
  [/귀여|귀엽|심쿵|애교|아기/,'cute puppy'],[/사랑|좋아|하트|뽀뽀|안기/,'puppy love'],
  [/뛰|달려|질주|뛰어|우다다/,'dog zoomies'],[/신나|신난|꼬리|흔들|들떠|룰루/,'excited dog'],
@@ -618,6 +619,18 @@ const KO2EN=[
  [/끝|마무리|무사히|오늘도/,'the end'],[/추워|눈|비/,'cold dog'],[/더워|덥/,'hot summer dog']
 ];
 function q4(text){for(const [re,q] of KO2EN)if(re.test(text))return q;return text}
+const MEMEQ=[
+ [/놀라|헉|깜짝|충격|설마|실화|대박/,'surprised pikachu'],[/당황|민망|어색|땀|곤란|괜찮/,'this is fine'],
+ [/슬퍼|ㅠ|아쉬|울|서운|가기 ?싫|보고 ?싶/,'crying cat'],[/의심|수상|흠|눈치|몰래/,'side eye'],
+ [/귀여|귀엽|심쿵|애교|아기/,'doge'],[/신나|신난|꼬리|흔들|들떠|룰루|춤/,'vibing cat'],
+ [/웃|ㅋ|재밌|장난|황당/,'laughing meme'],[/화|삐|짜증|싫어|흥|버럭/,'angry cat meme'],
+ [/졸려|잠|낮잠|피곤|쿨쿨|꿀잠/,'sleepy cat meme'],[/배고|간식|밥|먹|맛있|냠|츄르/,'hungry meme'],
+ [/최고|잘했|굿|착해|칭찬|똑똑|성공/,'success kid'],[/궁금|뭐지|왜|갸웃|\?/,'confused math lady'],
+ [/뛰|달려|질주|뛰어|우다다/,'running meme'],[/끝|마무리|무사히/,'mission accomplished'],
+ [/안녕|반가|만나|등장|왔어/,'hello there'],[/기다|주인|엄마|아빠/,'waiting skeleton'],
+ [/산책|출발|가자|나가/,'lets go meme'],[/응가|똥|배변|쉬야/,'poop emoji'],[/물 |마시|목말/,'sip tea meme']
+];
+function qFor(text){if(G.meme){for(const [re,q] of MEMEQ)if(re.test(text))return q;const e=q4(text);return e===text?text:e+' meme'}return q4(text)}
 function gHint(m){$('#gHint').textContent=m}
 async function gSearch(q,n,off){
   if(!G.key)throw new Error('nokey');
@@ -654,11 +667,12 @@ $('#recList').addEventListener('click',async e=>{const b=e.target.closest('[data
   try{netRecs[id]=await gSearch(q,3,netOff[id]);if(!netRecs[id].length){netOff[id]=0;toast('더 이상 결과가 없어요. 검색어를 바꿔보세요')}}catch(err){gErr(err)}renderMeme()});
 $('#gAll').addEventListener('click',async()=>{
   if(!S.subs.length)return toast('먼저 자막을 넣어주세요');const b=$('#gAll');b.disabled=true;let n=0;
-  try{for(const s of S.subs){b.textContent=`찾는 중 ${++n}/${S.subs.length}`;const q=netQ[s.id]??q4(s.text);netQ[s.id]=q;netOff[s.id]=0;netRecs[s.id]=await gSearch(q,3);renderMeme()}gHint('자막마다 인터넷 스티커를 3개씩 찾아 추천 목록 맨 앞에 넣었어요.')}catch(e){gErr(e)}
+  try{for(const s of S.subs){b.textContent=`찾는 중 ${++n}/${S.subs.length}`;const q=netQ[s.id]??qFor(s.text);netQ[s.id]=q;netOff[s.id]=0;netRecs[s.id]=await gSearch(q,3);renderMeme()}gHint('자막마다 인터넷 스티커를 3개씩 찾아 추천 목록 맨 앞에 넣었어요.')}catch(e){gErr(e)}
   b.disabled=false;b.textContent='모든 자막에 맞는 스티커 인터넷에서 찾기';
 });
+$('#gMeme').checked=G.meme;$('#gMeme').addEventListener('change',e=>{G.meme=e.target.checked;store.set('gmeme',G.meme);for(const k in netQ)delete netQ[k];renderMeme()});
 syncG();
-if(!G.on){$('#netOff').hidden=false;['#gkey','#gkeySave','#gAll','#gq','#gqBtn'].forEach(x=>$(x).disabled=true)}
+if(!G.on){$('#netOff').hidden=false;['#gkey','#gkeySave','#gAll','#gq','#gqBtn','#gMeme'].forEach(x=>$(x).disabled=true)}
 
 if(window.claude&&window.claude.use)window.claude.use('sample').then(sm=>{if(sm){sampler=sm;$('#aiRec').hidden=false}}).catch(()=>{});
 
