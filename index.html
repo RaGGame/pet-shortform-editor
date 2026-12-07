@@ -301,11 +301,10 @@ textarea{width:100%;resize:vertical;min-height:120px;line-height:1.55}
         <button id="aiRec" hidden>Claude에게 자막 보고 다시 골라달라고 하기</button>
         <div class="list" id="recList"></div>
         <div class="card sec" id="netBox">
-          <div class="lbl">인터넷 밈 검색 <small>Powered by GIPHY</small></div>
+          <div class="lbl">인터넷 스티커 검색 <small>Powered by GIPHY</small></div>
           <div class="qi"><input type="text" id="gkey" placeholder="GIPHY API 키 붙여넣기" autocomplete="off"><button id="gkeySave">저장</button></div>
-          <div class="chips"><button data-gt="gifs">움짤</button><button data-gt="stickers">투명 스티커</button></div>
-          <button id="gAll" class="pri">모든 자막에 맞는 밈 인터넷에서 찾기</button>
-          <div class="qi"><input type="text" id="gq" placeholder="직접 검색 (예: 신난 강아지, excited dog)"><button id="gqBtn">검색</button></div>
+          <button id="gAll" class="pri">모든 자막에 맞는 스티커 인터넷에서 찾기</button>
+          <div class="qi"><input type="text" id="gq" placeholder="직접 검색 (예: excited dog, love, sleepy)"><button id="gqBtn">검색</button></div>
           <div class="sgrid" id="gRes"></div>
           <p class="hint" id="gHint">API 키는 <a href="https://developers.giphy.com/dashboard/" target="_blank" rel="noopener">developers.giphy.com</a>에서 무료로 만들 수 있어요(로그인 후 Create an API Key). 키는 이 컴퓨터의 브라우저에만 저장돼요. 인터넷 검색은 받은 파일로 열었을 때만 동작하고, Claude 페이지 안에서는 막혀 있어요.</p>
         </div>
@@ -570,7 +569,7 @@ function renderMeme(){
   const sel=S.stks.find(k=>k.id===selStk);$('#stkSel').hidden=!sel;
   if(sel){$('#stkInfo').textContent=(stkOf(sel.key)?.name||'')+' · '+fmt(sel.start)+'부터 '+sel.dur.toFixed(1)+'초';$('#stkW').value=sel.w}
   $('#recList').innerHTML=S.subs.length?S.subs.map(s=>{const picks=[...(netRecs[s.id]||[]),...(aiRecs[s.id]||localRecs(s.text))].filter(k=>STK[k]);
-    return `<div class="rec" data-id="${s.id}"><b>${fmt(s.start)} ${esc(s.text)}</b><div class="pk">${picks.length?picks.map(k=>`<button data-pick="${esc(k)}" title="${esc(STK[k].name)}">${stkImgTag(k)}</button>`).join(''):'<span class="hint">딱 맞는 걸 못 찾았어요. 아래 전체 밈에서 골라보세요.</span>'}</div></div>`}).join(''):'<p class="hint">자막을 넣으면 자막마다 어울리는 밈을 추천해 드려요.</p>';
+    return `<div class="rec" data-id="${s.id}"><b>${fmt(s.start)} ${esc(s.text)}</b>${G.on?`<div class="qi"><input type="text" data-q value="${esc(netQ[s.id]??q4(s.text))}" aria-label="스티커 검색어"><button data-requery>${netRecs[s.id]?'다른 스티커':'스티커 찾기'}</button></div>`:''}<div class="pk">${picks.length?picks.map(k=>`<button data-pick="${esc(k)}" title="${esc(STK[k].name)}">${stkImgTag(k)}</button>`).join(''):'<span class="hint">딱 맞는 걸 못 찾았어요. 아래 전체 밈에서 골라보세요.</span>'}</div></div>`}).join(''):'<p class="hint">자막을 넣으면 자막마다 어울리는 밈을 추천해 드려요.</p>';
   $('#stkGrid').innerHTML=Object.keys(STK).filter(k=>!STK[k].net).map(k=>`<button class="sg" data-add="${esc(k)}" title="${esc(STK[k].name)}">${stkImgTag(k)}</button>`).join('');
 }
 $('#recList').addEventListener('click',async e=>{const b=e.target.closest('[data-pick]');if(!b)return;const s=S.subs.find(x=>x.id===b.closest('.rec').dataset.id);if(!s)return;if(!await ensureNet(b.dataset.pick))return;addStk(b.dataset.pick,s.start,s.dur,{y:s.y??O.y});pause();seek(s.start+0.05);toast('밈을 붙였어요. 미리보기에서 끌어 옮길 수 있어요')});
@@ -606,7 +605,7 @@ $('#aiRec').addEventListener('click',async()=>{
 });
 
 // ---------- internet meme search (GIPHY) ----------
-const G={key:store.get('gkey',''),type:store.get('gtype','gifs')};
+const G={key:store.get('gkey',''),type:'stickers',on:!window.claude};const netQ={},netOff={};
 const KO2EN=[
  [/귀여|귀엽|심쿵|애교|아기/,'cute puppy'],[/사랑|좋아|하트|뽀뽀|안기/,'puppy love'],
  [/뛰|달려|질주|뛰어|우다다/,'dog zoomies'],[/신나|신난|꼬리|흔들|들떠|룰루/,'excited dog'],
@@ -615,14 +614,14 @@ const KO2EN=[
  [/웃|ㅋ|재밌|장난|황당/,'lol'],[/화|삐|짜증|싫어|흥|버럭/,'grumpy'],
  [/목욕|씻|샴푸|드라이/,'dog bath'],[/응가|똥|배변|쉬야/,'poop'],
  [/최고|잘했|굿|착해|칭찬|똑똑|성공/,'good job'],[/안녕|반가|만나|등장|왔어/,'hello wave'],
- [/궁금|뭐지|왜|갸웃|\?/,'confused dog'],[/산책|출발|가자|나가/,'lets go'],
+ [/궁금|뭐지|왜|갸웃|\?/,'confused dog'],[/물 |물을|물 한|마시|목말/,'drinking water'],[/기다|주인|엄마|아빠|보고/,'waiting'],[/킁킁|냄새|탐색/,'sniff'],[/공|장난감|터그|놀이/,'play ball'],[/집에|도착|귀가/,'home sweet home'],[/산책|출발|가자|나가|목줄/,'walk the dog'],[/산책|출발|가자|나가/,'lets go'],
  [/끝|마무리|무사히|오늘도/,'the end'],[/추워|눈|비/,'cold dog'],[/더워|덥/,'hot summer dog']
 ];
 function q4(text){for(const [re,q] of KO2EN)if(re.test(text))return q;return text}
 function gHint(m){$('#gHint').textContent=m}
-async function gSearch(q,n){
+async function gSearch(q,n,off){
   if(!G.key)throw new Error('nokey');
-  const u=`https://api.giphy.com/v1/${G.type}/search?api_key=${encodeURIComponent(G.key)}&q=${encodeURIComponent(q)}&limit=${n}&rating=g&lang=ko`;
+  const u=`https://api.giphy.com/v1/${G.type}/search?api_key=${encodeURIComponent(G.key)}&q=${encodeURIComponent(q)}&limit=${n}&offset=${off||0}&rating=g&lang=ko`;
   let r;try{r=await fetch(u)}catch(e){throw new Error('blocked')}
   if(r.status===401||r.status===403)throw new Error('badkey');if(r.status===429)throw new Error('limit');if(!r.ok)throw new Error('http');
   const j=await r.json();return (j.data||[]).map(regG).filter(Boolean);
@@ -644,17 +643,19 @@ async function ensureNet(key){
   }catch(e){o.vid=o.img=null;toast('이 밈은 불러오지 못했어요. 다른 걸 골라주세요');return false}
 }
 function gErr(e){const m=e&&e.message;gHint(m==='nokey'?'먼저 GIPHY API 키를 넣고 저장해 주세요.':m==='badkey'?'API 키가 맞지 않아요. 다시 확인해 주세요.':m==='limit'?'검색 횟수 한도에 걸렸어요. 잠시 후 다시 해주세요.':m==='blocked'?'인터넷 검색이 막혀 있어요. Claude 페이지 안에서는 안 되고, 받은 파일을 브라우저로 열어야 해요.':'검색하지 못했어요. 인터넷 연결을 확인해 주세요.')}
-function syncG(){$('#gkey').value=G.key?'••••••••'+G.key.slice(-4):'';$$('[data-gt]').forEach(b=>b.classList.toggle('on',b.dataset.gt===G.type))}
+function syncG(){$('#gkey').value=G.key?'••••••••'+G.key.slice(-4):''}
 $('#gkeySave').addEventListener('click',()=>{const v=$('#gkey').value.trim();if(!v||v.startsWith('••'))return;G.key=v;store.set('gkey',v);syncG();gHint('키를 저장했어요. 이제 검색할 수 있어요.')});
-$$('[data-gt]').forEach(b=>b.addEventListener('click',()=>{G.type=b.dataset.gt;store.set('gtype',G.type);syncG()}));
 async function gDirect(){const q=$('#gq').value.trim();if(!q)return;gHint('찾는 중...');try{const ks=await gSearch(q,18);$('#gRes').innerHTML=ks.map(k=>`<button class="sg" data-net="${esc(k)}" title="${esc(STK[k].name)}">${stkImgTag(k)}</button>`).join('')||'<span class="hint">결과가 없어요.</span>';gHint(ks.length+'개 찾았어요. 누르면 지금 위치에 2초 동안 붙어요.')}catch(e){gErr(e)}}
 $('#gqBtn').addEventListener('click',gDirect);
 $('#gq').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();gDirect()}});
 $('#gRes').addEventListener('click',async e=>{const b=e.target.closest('[data-net]');if(!b)return;if(!await ensureNet(b.dataset.net))return;addStk(b.dataset.net,T,2);pause();seek(T)});
+$('#recList').addEventListener('click',async e=>{const b=e.target.closest('[data-requery]');if(!b)return;const card=b.closest('.rec'),id=card.dataset.id,q=card.querySelector('[data-q]').value.trim();if(!q)return;
+  netOff[id]=netQ[id]===q?(netOff[id]||0)+3:0;netQ[id]=q;b.disabled=true;b.textContent='찾는 중...';
+  try{netRecs[id]=await gSearch(q,3,netOff[id]);if(!netRecs[id].length){netOff[id]=0;toast('더 이상 결과가 없어요. 검색어를 바꿔보세요')}}catch(err){gErr(err)}renderMeme()});
 $('#gAll').addEventListener('click',async()=>{
   if(!S.subs.length)return toast('먼저 자막을 넣어주세요');const b=$('#gAll');b.disabled=true;let n=0;
-  try{for(const s of S.subs){b.textContent=`찾는 중 ${++n}/${S.subs.length}`;netRecs[s.id]=await gSearch(q4(s.text),3);renderMeme()}gHint('자막마다 인터넷 밈을 3개씩 찾아 추천 목록 맨 앞에 넣었어요.')}catch(e){gErr(e)}
-  b.disabled=false;b.textContent='모든 자막에 맞는 밈 인터넷에서 찾기';
+  try{for(const s of S.subs){b.textContent=`찾는 중 ${++n}/${S.subs.length}`;const q=netQ[s.id]??q4(s.text);netQ[s.id]=q;netOff[s.id]=0;netRecs[s.id]=await gSearch(q,3);renderMeme()}gHint('자막마다 인터넷 스티커를 3개씩 찾아 추천 목록 맨 앞에 넣었어요.')}catch(e){gErr(e)}
+  b.disabled=false;b.textContent='모든 자막에 맞는 스티커 인터넷에서 찾기';
 });
 syncG();
 if(window.claude)$('#netBox').hidden=true;
