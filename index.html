@@ -293,7 +293,33 @@ kbd{border:1px solid var(--line);background:var(--p1);color:var(--mute);border-r
   .side{border:0;border-radius:0;background:transparent}
 }
 @media(max-width:560px){#stamp{flex:none;max-width:none;margin-left:auto}}
-@media(max-width:979px){.zb{min-height:18px;height:18px;width:18px;font-size:11px}.heads div:first-child{gap:1px;padding:1px 0}}
+.box p{white-space:pre-line;overflow-wrap:anywhere}
+.resume{position:absolute;left:50%;top:14px;transform:translateX(-50%);z-index:2;background:var(--lil);white-space:nowrap}
+.resume:active{transform:translateX(-50%) scale(.97)}
+.resume[hidden]{display:none}
+.cb.bad span{background:#b3261e}
+.cutb svg,.cutb .sho{display:none}
+.tl{touch-action:pan-x}
+@media(max-width:979px){
+  /* 확대·축소 버튼이 눈금 줄과 영상 줄 머리 칸을 함께 쓴다 */
+  .heads div:first-child{grid-row:1/3;gap:4px;padding:3px 0}
+  .heads div:nth-child(2){display:none}
+  .zb{width:36px;height:36px;min-height:36px;font-size:20px;border-radius:10px}
+  body.sheet .rail{display:none}
+  /* 자르기·속도: 타임라인을 남기고 그 아래에 낮은 단추 줄만 */
+  body.sheet.tlk .app{grid-template-rows:auto minmax(0,1fr) auto auto auto;grid-template-areas:"top" "view" "tl" "pan" "tools"}
+  body.sheet.tlk .tlw{display:grid}
+  body.sheet.tlk .insp{grid-area:pan;max-height:118px;padding:0 10px 10px}
+  .tlk .ih{padding:6px 4px;margin-bottom:6px}
+  .tlk .ih b{font-size:15px}
+  .tlk .ih button{min-height:32px;padding:0 14px;font-size:13px}
+  .tlk .cutb{order:-2;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+  .cutb button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:54px;padding:4px 0;border-radius:12px;font-size:12px;white-space:nowrap}
+  .cutb svg{display:block}.cutb .sho{display:inline}.cutb .ful{display:none}
+  .tlk .cutl,.tlk .spl{display:none}
+  .tlk #speeds{order:-2;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  .tlk #speeds button{flex:none;min-height:46px}
+}
 </style>
 </head>
 <body>
@@ -321,6 +347,7 @@ kbd{border:1px solid var(--line);background:var(--p1);color:var(--mute);border-r
         </div>
         <div class="row"><button id="tinDel" hidden>삭제</button><span class="hint"><kbd>Enter</kbd> 넣기 · <kbd>Esc</kbd> 취소</span><span class="sp"></span><button id="tinX">취소</button><button id="tinOk" class="pri">넣기</button></div>
       </div></div>
+      <button class="resume" id="resume" hidden>지난 작업 이어하기</button>
       <div class="rail">
         <button id="muteBtn" aria-label="원본 소리"><svg class="i" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path id="snd" d="M16 9a4 4 0 0 1 0 6"/></svg><span id="muteL">소리 켬</span></button>
         <button id="fitBtn" aria-label="화면 맞춤"><svg class="i" viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M3 9v6M21 9v6"/></svg><span id="fitL">꽉 채움</span></button>
@@ -355,23 +382,23 @@ kbd{border:1px solid var(--line);background:var(--p1);color:var(--mute);border-r
 
       <div class="sec" id="t-cut" hidden>
         <div class="card" id="clipInfo"></div>
-        <div class="lbl">컷 편집 <small>흰 재생선 위치 기준</small></div>
-        <div class="grid2">
-          <button id="split">여기서 자르기 <kbd>S</kbd></button>
-          <button id="del">이 조각 삭제 <kbd>Del</kbd></button>
-          <button id="trimS">앞부분 버리기 <kbd>[</kbd></button>
-          <button id="trimE">뒷부분 버리기 <kbd>]</kbd></button>
-          <button id="mvL">순서 앞으로</button>
-          <button id="mvR">순서 뒤로</button>
+        <div class="lbl cutl">컷 편집 <small>흰 재생선 위치 기준</small></div>
+        <div class="grid2 cutb">
+          <button id="split"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="7" r="3"/><circle cx="6" cy="17" r="3"/><path d="M8.5 8.5 20 19M8.5 15.5 20 5"/></svg><span class="ful">여기서 자르기 <kbd>S</kbd></span><span class="sho">자르기</span></button>
+          <button id="del"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg><span class="ful">이 조각 삭제 <kbd>Del</kbd></span><span class="sho">삭제</span></button>
+          <button id="trimS"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16"/><path d="M15 7h5v10h-5"/><path d="M9 7H4v10h5" stroke-dasharray="2 3"/></svg><span class="ful">앞부분 버리기 <kbd>[</kbd></span><span class="sho">앞 버리기</span></button>
+          <button id="trimE"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16"/><path d="M9 7H4v10h5"/><path d="M15 7h5v10h-5" stroke-dasharray="2 3"/></svg><span class="ful">뒷부분 버리기 <kbd>]</kbd></span><span class="sho">뒤 버리기</span></button>
+          <button id="mvL"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 6l-6 6 6 6"/></svg><span class="ful">순서 앞으로</span><span class="sho">앞으로</span></button>
+          <button id="mvR"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg><span class="ful">순서 뒤로</span><span class="sho">뒤로</span></button>
         </div>
         <div class="pdw" id="photoDur" hidden><div class="lbl">사진 보여줄 시간</div><div class="chips" id="pds"></div></div>
         <button id="add">영상·사진 추가 (지금 조각 뒤에)</button>
-        <label class="check"><input type="checkbox" id="rip" checked> 자르거나 배속을 바꾸면 뒤쪽 자막도 같이 당기기</label>
+        <label class="check"><input type="checkbox" id="rip" checked> 조각을 자르거나 지우거나, 순서나 배속을 바꾸면 자막·스티커도 같이 움직이기</label>
       </div>
 
       <div class="sec" id="t-speed" hidden>
         <div class="card" id="clipInfo2"></div>
-        <div class="lbl">배속 <small>지금 조각에 적용</small></div>
+        <div class="lbl spl">배속 <small>지금 조각에 적용</small></div>
         <div class="chips" id="speeds"></div>
         <button id="speedAll">이 배속을 모든 조각에 적용</button>
         <p class="hint">특정 구간만 빠르게 하려면 자르기에서 앞뒤를 잘라 조각으로 나눈 뒤 배속을 바꾸세요.</p>
@@ -428,7 +455,7 @@ kbd{border:1px solid var(--line);background:var(--p1);color:var(--mute);border-r
         <button id="gMore">밈 더 보기</button>
         <button id="memeAdd">내 밈짤 넣기</button>
         <input type="file" id="memeFile" accept="image/*" multiple hidden>
-        <p class="hint">넣은 밈짤은 이 창을 닫으면 다시 넣어야 해요.</p>
+        <p class="hint">영상에 붙인 밈짤은 지난 작업을 이어할 때 같이 돌아와요. 움직이는 그림은 멈춘 그림으로 돌아오고, 붙이지 않은 밈짤은 다시 넣어야 해요.</p>
       </div>
 
       <div class="sec" id="t-timing" hidden>
@@ -464,7 +491,12 @@ kbd{border:1px solid var(--line);background:var(--p1);color:var(--mute);border-r
   <p class="hint" id="exp"></p>
   <div class="pbar" id="exbarW"><i id="exbar"></i></div>
   <video id="exv" controls playsinline hidden></video>
-  <div class="row"><button id="exsave" class="pri" hidden>파일로 저장</button><button id="excancel">취소</button></div>
+  <div class="row"><button id="exshare" class="pri" hidden>공유 · 사진첩에 저장</button><button id="exretry" class="pri" hidden>처음부터 다시 만들기</button><button id="exsave" class="pri" hidden>파일로 저장</button><button id="excancel">취소</button></div>
+</div></div>
+<div class="modal" id="msg" role="dialog" aria-modal="true" aria-labelledby="msgH" hidden><div class="box">
+  <h2 id="msgH"></h2>
+  <p class="hint" id="msgP"></p>
+  <div class="row" id="msgB"></div>
 </div></div>
 <div class="toast" id="toast"></div>
 
@@ -493,6 +525,18 @@ function locate(t){let a=0;for(let i=0;i<S.clips.length;i++){const c=S.clips[i],
 function autoDur(text){const n=text.replace(/\s/g,'').length;return r2(clamp(0.5+n/O.cps,O.min,O.max))}
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('show'),2200)}
 
+// 안내 창. 단추 순서대로 0,1,2… 를 돌려준다. fn은 누른 순간 바로 불러서 파일 고르기 창을 열 수 있다.
+let msgDone=null;
+function ask(title,text,btns){
+  if(msgDone)msgDone(-1);
+  return new Promise(res=>{
+    $('#msgH').textContent=title;$('#msgP').textContent=text;const box=$('#msgB');box.textContent='';
+    msgDone=i=>{msgDone=null;$('#msg').hidden=true;res(i)};
+    btns.forEach((b,i)=>{const el=document.createElement('button');el.textContent=b.t;if(b.pri)el.className='pri';el.addEventListener('click',()=>{msgDone(i);if(b.fn)b.fn()});box.appendChild(el)});
+    $('#msg').hidden=false;
+  });
+}
+
 // history
 function commit(){hist.push(JSON.stringify(S));if(hist.length>120)hist.shift();fut=[];$('#undo').disabled=false;$('#redo').disabled=true}
 function undo(){if(!hist.length)return;fut.push(JSON.stringify(S));S=JSON.parse(hist.pop());after()}
@@ -507,17 +551,41 @@ function seek(t,fromScroll){
   if(v){v.playbackRate=L.c.speed;if(Math.abs(v.currentTime-L.local)>0.04)v.currentTime=L.local;if(playing)v.play().catch(()=>{})}
 }
 const PLAY='<path d="M7 4v16l13-8z"/>',PAUSE='<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>';
-function play(){if(!S.clips.length)return;if(audio.ac&&audio.ac.state==='suspended')audio.ac.resume();if(T>=total()-0.05)T=0;playing=true;seek(T);$('#playI').innerHTML=PAUSE;$('#play').setAttribute('aria-label','정지')}
+function play(){if(!S.clips.length)return;if(audio.ac&&audio.ac.state!=='running')audio.ac.resume();if(T>=total()-0.05)T=0;playing=true;seek(T);$('#playI').innerHTML=PAUSE;$('#play').setAttribute('aria-label','정지')}
 function pause(){playing=false;for(const k in media)media[k].el.pause();$('#playI').innerHTML=PLAY;$('#play').setAttribute('aria-label','재생');dirty=true}
 function toggle(){playing?pause():play()}
+// 조각이 바뀌는 순간. 바로 이어지는 조각은 건너뛰지 않고 계속 재생하고,
+// 내보내는 중에 다른 장면으로 건너뛸 때는 그 장면이 준비될 때까지 녹화를 잠깐 멈춘다.
+let holding=false;
+function nextClip(c,v){
+  const n=S.clips[cur+1],nv=vidOf(n);
+  if(v&&nv===v&&!v.ended&&Math.abs(n.in-c.out)<0.001){cur++;v.playbackRate=n.speed;return}
+  if(exporting&&nv&&!nv.error)holdCut(cur+1,nv);else seek(T);
+}
+const once=(el,ev,ms)=>new Promise(r=>{const f=()=>{clearTimeout(to);el.removeEventListener(ev,f);r()},to=setTimeout(f,ms);el.addEventListener(ev,f)});
+async function holdCut(i,v){
+  const my=ses,c=S.clips[i];holding=true;
+  try{if(my.rec.state==='recording')my.rec.pause()}catch(e){}
+  cur=i;T=startOf(i);for(const k in media)if(media[k].el!==v)media[k].el.pause();
+  v.playbackRate=c.speed;
+  if(Math.abs(v.currentTime-c.in)>0.005){const p=once(v,'seeked',4000);v.currentTime=c.in;await p}
+  if(ses!==my)return;
+  if(v.paused)v.play().catch(()=>{});
+  const t0=performance.now();
+  while(ses===my&&(v.paused||v.seeking||v.currentTime<=c.in+0.001)&&performance.now()-t0<2000)await new Promise(requestAnimationFrame);
+  if(ses!==my)return;
+  T=Math.max(T,startOf(i)+(v.currentTime-c.in)/c.speed);draw();
+  try{if(my.rec.state==='paused')my.rec.resume()}catch(e){}
+  holding=false;
+}
 function tick(now){
   const dt=Math.min(0.1,(now-last)/1000);last=now;
-  if(playing){
+  if(playing&&!holding){
     const c=S.clips[cur];
     if(!c)pause();else{
       const st=startOf(cur),end=st+len(c),v=vidOf(c);
-      if(v){T=st+(v.currentTime-c.in)/c.speed;if(v.currentTime>=c.out-0.03||v.ended)T=end}else T+=dt;
-      if(T>=end-0.001){if(cur+1<S.clips.length){T=end;seek(T)}else{T=total();pause();if(endCb){const f=endCb;endCb=null;f()}}}
+      if(v&&!v.error){T=st+(v.currentTime-c.in)/c.speed;if(v.currentTime>=c.out-(exporting?0:0.03)||v.ended)T=end}else T+=dt;
+      if(T>=end-0.001){if(cur+1<S.clips.length){T=end;nextClip(c,v)}else{T=total();pause();if(endCb){const f=endCb;endCb=null;f()}}}
     }
   }
   if(playing||dirty){draw();dirty=false;ui()}
@@ -725,12 +793,11 @@ $('#stkW').addEventListener('pointerdown',()=>commit());
 $('#stkW').addEventListener('input',e=>{const k=S.stks.find(x=>x.id===selStk);if(k){k.w=+e.target.value;dirty=true}});
 $('#stkDel').addEventListener('click',()=>{commit();S.stks=S.stks.filter(k=>k.id!==selStk);selStk=null;renderTL();renderMeme();dirty=true});
 $('#stkDur').addEventListener('click',()=>{const k=S.stks.find(x=>x.id===selStk);if(!k)return;const s=S.subs.find(x=>k.start>=x.start-0.3&&k.start<x.start+x.dur);if(!s)return toast('같은 시간에 나오는 자막이 없어요');commit();k.start=s.start;k.dur=s.dur;renderTL();renderMeme();dirty=true});
-let memeN=0;
 $('#memeAdd').addEventListener('click',()=>$('#memeFile').click());
 $('#memeFile').addEventListener('change',async e=>{
   const files=[...e.target.files];e.target.value='';let n=0;
   for(const f of files){const url=URL.createObjectURL(f),img=new Image();img.src=url;try{await img.decode()}catch(err){toast(f.name+' 그림을 열 수 없어요');continue}
-    const key='u:'+(++memeN),name=f.name.replace(/\.[^.]+$/,'');STK[key]={name,tags:name.split(/[\s_\-.,]+/).filter(Boolean),img,src:url,file:f};if(/gif|webp/.test(f.type))decodeAnim(f,f.type).then(a=>{if(a){STK[key].anim=a;dirty=true}});n++;describeMeme(key)}
+    const key='u:'+uid(),name=f.name.replace(/\.[^.]+$/,'');STK[key]={name,tags:name.split(/[\s_\-.,]+/).filter(Boolean),img,src:url,file:f};if(/gif|webp/.test(f.type))decodeAnim(f,f.type).then(a=>{if(a){STK[key].anim=a;dirty=true}});n++;describeMeme(key)}
   if(n){renderMeme();toast('밈짤 '+n+'개를 넣었어요. 밈 목록에 있어요')}
 });
 async function describeMeme(key){
@@ -860,14 +927,28 @@ $('#subList').addEventListener('click',e=>{
 });
 
 // clips
-function rippleRemove(a,b){if(!O.rip)return;const d=b-a;for(const s of [...S.subs,...S.stks]){if(s.start>=b)s.start=r2(s.start-d);else if(s.start>=a)s.start=r2(a)}}
+// 자막 시간은 0.01초 단위로 반올림돼 있어서 조각 경계와 비교할 때 여유를 둔다
+const EDGE=0.006;
+function rippleRemove(a,b){
+  const d=b-a,hit=s=>s.start>=a-EDGE&&s.start<b-EDGE,ns=S.subs.filter(hit).length,nk=S.stks.filter(hit).length;
+  S.subs=S.subs.filter(s=>!hit(s));S.stks=S.stks.filter(k=>!hit(k));
+  for(const s of [...S.subs,...S.stks])if(s.start>=b-EDGE)s.start=r2(Math.max(0,s.start-d));
+  if(selStk&&!S.stks.some(k=>k.id===selStk))selStk=null;
+  return [ns&&'자막 '+ns+'개',nk&&'스티커 '+nk+'개'].filter(Boolean).join(', ');
+}
+function cutOut(a,b){if(!O.rip)return;const m=rippleRemove(a,b);if(m)toast(m+'도 같이 지웠어요 (되돌리기 가능)')}
+function rippleSwap(a,la,lb){
+  if(!O.rip)return;const m=a+la,e=m+lb;
+  for(const s of [...S.subs,...S.stks]){if(s.start<a-EDGE||s.start>=e-EDGE)continue;s.start=r2(Math.max(0,s.start+(s.start<m-EDGE?lb:-la)))}
+  S.subs.sort((x,y)=>x.start-y.start);
+}
 function rippleScale(a,ol,nl){if(!O.rip)return;for(const s of [...S.subs,...S.stks]){if(s.start>=a+ol-1e-6)s.start=r2(s.start+nl-ol);else if(s.start>=a)s.start=r2(a+(s.start-a)*nl/ol)}}
 const ops={
   split(){const L=locate(T);if(!L)return;const c=L.c;if(L.local-c.in<0.1||c.out-L.local<0.1)return toast('조각 끝에 너무 가까워요');commit();const n={...c,id:uid(),in:L.local};c.out=L.local;S.clips.splice(L.i+1,0,n);after();toast('잘랐어요. 필요 없는 조각에 재생선을 두고 삭제하세요')},
-  del(){const L=locate(T);if(!L)return;commit();rippleRemove(L.start,L.start+len(L.c));S.clips.splice(L.i,1);T=L.start;after()},
-  trimS(){const L=locate(T);if(!L)return;const c=L.c;if(c.out-L.local<0.1)return;commit();rippleRemove(L.start,T);c.in=L.local;T=L.start;after()},
-  trimE(){const L=locate(T);if(!L)return;const c=L.c;if(L.local-c.in<0.1)return;commit();rippleRemove(T,L.start+len(c));c.out=L.local;after()},
-  mv(d){const L=locate(T);if(!L)return;const j=L.i+d;if(j<0||j>=S.clips.length)return;commit();[S.clips[L.i],S.clips[j]]=[S.clips[j],S.clips[L.i]];T=startOf(j)+0.01;after()},
+  del(){const L=locate(T);if(!L)return;commit();cutOut(L.start,L.start+len(L.c));S.clips.splice(L.i,1);T=L.start;after()},
+  trimS(){const L=locate(T);if(!L)return;const c=L.c;if(c.out-L.local<0.1)return;commit();cutOut(L.start,T);c.in=L.local;T=L.start;after()},
+  trimE(){const L=locate(T);if(!L)return;const c=L.c;if(L.local-c.in<0.1)return;commit();cutOut(T,L.start+len(c));c.out=L.local;after()},
+  mv(d){const L=locate(T);if(!L)return;const j=L.i+d;if(j<0||j>=S.clips.length)return;commit();const lo=Math.min(L.i,j);rippleSwap(startOf(lo),len(S.clips[lo]),len(S.clips[lo+1]));[S.clips[L.i],S.clips[j]]=[S.clips[j],S.clips[L.i]];T=startOf(j)+0.01;after()},
   speed(v){const L=locate(T);if(!L)return;const c=L.c,ol=len(c);commit();c.speed=v;rippleScale(L.start,ol,len(c));T=L.start+(L.local-c.in)/v;after()},
   speedAll(){const L=locate(T);if(!L)return;const v=L.c.speed;commit();for(let i=S.clips.length-1;i>=0;i--){const c=S.clips[i],ol=len(c);c.speed=v;rippleScale(startOf(i),ol,len(c))}T=0;after();toast('모든 조각을 '+v+'배속으로 바꿨어요')}
 };
@@ -881,33 +962,138 @@ function renderClip(){
   const ph=!!(L&&L.c.photo);$('#photoDur').hidden=!ph;
   if(ph)$('#pds').innerHTML=[1.5,2,3,4,5,7,10].map(d=>`<button data-pd="${d}" class="${Math.abs(len(L.c)-d)<0.01?'on':''}">${d}초</button>`).join('');
 }
+const isPhoto=f=>/^image\//.test(f.type)||/\.(jpe?g|png|webp|gif)$/i.test(f.name);
+// 파일 하나를 연다. 편집 상태는 건드리지 않고, 못 열면 {bad:이유}를 돌려준다.
+async function loadFile(f){
+  const url=URL.createObjectURL(f),fail=bad=>{URL.revokeObjectURL(url);return{bad,name:f.name}};
+  if(isPhoto(f)){
+    const img=new Image();img.src=url;try{await img.decode()}catch(e){return fail('photo')}
+    return{img,url,meta:{name:f.name,size:f.size,photo:true,w:img.naturalWidth,h:img.naturalHeight}};
+  }
+  const v=document.createElement('video');v.src=url;v.preload='auto';v.playsInline=true;v.muted=O.mute;
+  try{await new Promise((ok,no)=>{v.onloadedmetadata=ok;v.onerror=no})}catch(e){return fail('video')}
+  v.onerror=null;
+  // 화면 크기가 0이면 소리만 풀린 것일 수 있다. 첫 화면이 올 때까지 기다려 본다(늦으면 막지 않고 알리기만 한다).
+  if(!v.videoWidth&&v.readyState<2&&!v.error)await Promise.race([once(v,'loadeddata',4000),once(v,'error',4000),once(v,'resize',4000)]);
+  if(v.error||(!v.videoWidth&&v.readyState>=2))return fail('video');
+  let d=v.duration;if(!isFinite(d)){v.currentTime=1e7;await new Promise(r=>v.ondurationchange=r);d=v.duration;v.currentTime=0}
+  return{v,url,slow:!v.videoWidth,meta:{name:f.name,size:f.size,dur:d,w:v.videoWidth,h:v.videoHeight}};
+}
+function register(r,id){
+  if(r.img){images[id]={img:r.img,name:r.meta.name,meta:r.meta};const c=mkThumb();coverDraw(c.getContext('2d'),r.img,54,96);thumbs[id]=[{t:0,c}];return}
+  const v=r.v;media[id]={el:v,name:r.meta.name,meta:r.meta};
+  v.addEventListener('seeked',()=>dirty=true);v.addEventListener('loadeddata',()=>dirty=true);
+  v.addEventListener('resize',()=>renderTL());v.addEventListener('error',()=>renderTL());
+  videoThumbs(id,r.url,r.meta.dur);
+}
+const noPicture=c=>{const v=vidOf(c);return!!v&&(!!v.error||!v.videoWidth)};
+const HEVC='아이폰의 "고효율성(HEVC)" 영상은 컴퓨터나 일부 브라우저에서 화면이 안 열릴 수 있어요.\n\n• 아이폰 사파리나 다른 브라우저(크롬, 엣지)에서 이 편집기를 열어 보세요.\n• 앞으로 찍을 영상은 아이폰 설정 > 카메라 > 포맷에서 "높은 호환성"을 고르면 어디서나 열려요.';
+function tellBad(bad,slow){
+  const vs=bad.filter(b=>b.bad==='video').map(b=>b.name),ps=bad.filter(b=>b.bad==='photo').map(b=>b.name),t=[];
+  if(vs.length)t.push('넣지 않은 영상: '+vs.join(', ')+'\n이 브라우저가 화면을 열지 못하는 파일이에요. 그대로 넣으면 검은 영상이 나와요.');
+  if(slow.length)t.push('화면이 아직 안 나온 영상: '+slow.join(', ')+'\n넣어 두긴 했지만, 미리보기가 계속 검으면 이 브라우저에서 못 여는 파일이에요.');
+  if(vs.length||slow.length)t.push(HEVC);
+  if(ps.length)t.push('넣지 않은 사진: '+ps.join(', ')+'\nHEIC 사진은 JPG로 바꿔서 넣어주세요.');
+  return ask(vs.length||slow.length?'이 영상 화면을 열 수 없어요':'이 사진을 열 수 없어요',t.join('\n\n'),[{t:'알겠어요',pri:true}]);
+}
 async function addFiles(files){
   files=[...files].filter(f=>/^(video|image)\//.test(f.type)||/\.(mp4|mov|webm|m4v|jpe?g|png|webp|gif)$/i.test(f.name));if(!files.length)return toast('영상이나 사진 파일만 넣을 수 있어요');
+  pause();const got=[],bad=[];
+  for(const f of files){const r=await loadFile(f);(r.bad?bad:got).push(r)}
+  if(bad.length||got.some(r=>r.slow))await tellBad(bad,got.filter(r=>r.slow).map(r=>r.meta.name));
+  if(!got.length)return;
+  if(pending)await resumeWith(got);else insertLoaded(got);
+}
+function insertLoaded(got,atEnd){
   pause();commit();
   let pos;
   if(!S.clips.length||S.clips.every(c=>c.src==='demo')){S.clips=[];S.subs=S.subs.filter(s=>!s.sample);S.stks=S.stks.filter(k=>!k.sample);pos=0}
-  else{const L=locate(T);pos=L?L.i+1:S.clips.length}
+  else{const L=locate(T);pos=L&&!atEnd?L.i+1:S.clips.length}
   const at=startOf(pos);let added=0,nv=0,np=0;
-  for(const f of files){
-    const id=uid(),url=URL.createObjectURL(f);let clip;
-    if(/^image\//.test(f.type)||/\.(jpe?g|png|webp|gif)$/i.test(f.name)){
-      const img=new Image();img.src=url;
-      try{await img.decode()}catch(e){toast(f.name+' 사진을 열 수 없어요 (HEIC 사진은 JPG로 바꿔서 넣어주세요)');continue}
-      images[id]={img,name:f.name};const c=mkThumb();coverDraw(c.getContext('2d'),img,54,96);thumbs[id]=[{t:0,c}];
-      clip={id:uid(),src:id,name:f.name,in:0,out:3,speed:1,photo:true};np++;
-    }else{
-      const v=document.createElement('video');v.src=url;v.preload='auto';v.playsInline=true;v.muted=O.mute;
-      v.addEventListener('seeked',()=>dirty=true);v.addEventListener('loadeddata',()=>dirty=true);
-      try{await new Promise((ok,no)=>{v.onloadedmetadata=ok;v.onerror=no})}catch(e){toast(f.name+' 파일을 열 수 없어요');continue}
-      let d=v.duration;if(!isFinite(d)){v.currentTime=1e7;await new Promise(r=>v.ondurationchange=r);d=v.duration;v.currentTime=0}
-      media[id]={el:v,name:f.name};clip={id:uid(),src:id,name:f.name,in:0,out:d,speed:1};nv++;
-      videoThumbs(id,url,d);
-    }
-    S.clips.splice(pos++,0,clip);added+=len(clip);
+  for(const r of got){
+    const id=uid();register(r,id);
+    const clip=r.img?{id:uid(),src:id,name:r.meta.name,in:0,out:3,speed:1,photo:true}:{id:uid(),src:id,name:r.meta.name,in:0,out:r.meta.dur,speed:1};
+    r.img?np++:nv++;S.clips.splice(pos++,0,clip);added+=len(clip);
   }
   if(O.rip)for(const s of [...S.subs,...S.stks])if(s.start>=at-1e-6)s.start=r2(s.start+added);
-  T=at;after();if(nv||np)toast((nv?'영상 '+nv+'개':'')+(nv&&np?', ':'')+(np?'사진 '+np+'개':'')+'를 넣었어요');
+  T=at;after();toast((nv?'영상 '+nv+'개':'')+(nv&&np?', ':'')+(np?'사진 '+np+'개':'')+'를 넣었어요');
 }
+
+// 자동 저장: 영상 파일은 빼고 편집 정보만 이 브라우저에 둔다
+let pending=null,savedSig='',doneSig='';
+const hasWork=()=>S.clips.some(c=>c.src!=='demo')||[...S.subs,...S.stks].some(x=>!x.sample);
+function shrinkMeme(o){
+  if(o.keep===undefined)try{const w=o.img.naturalWidth,h=o.img.naturalHeight,k=Math.min(1,320/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));c.getContext('2d').drawImage(o.img,0,0,c.width,c.height);o.keep=c.toDataURL('image/webp',.85)}catch(e){o.keep=''}
+  return o.keep;
+}
+function snapshot(withMemes){
+  const files={},stk={};
+  for(const c of S.clips){const m=(media[c.src]||images[c.src]||{}).meta;if(m)files[c.src]=m}
+  for(const k of S.stks){const o=STK[k.key];if(!o)continue;
+    if(o.net)stk[k.key]={name:o.name,src:o.src,mp4:o.mp4,still:o.still,webp:o.webp,gif:o.gif,net:true};
+    else if(withMemes&&k.key.startsWith('u:')){const src=shrinkMeme(o);if(src)stk[k.key]={name:o.name,src}}}
+  return JSON.stringify({v:1,at:Date.now(),S,files,stk});
+}
+function autosave(){
+  if(pending)return;const sig=JSON.stringify(S);if(sig===savedSig)return;savedSig=sig;
+  if(!hasWork())return dropSaved();
+  for(const memes of [true,false])try{localStorage.setItem('pse-work',snapshot(memes));return}catch(e){}
+}
+function dropSaved(){try{localStorage.removeItem('pse-work')}catch(e){}}
+function loadSaved(){
+  const p=store.get('work',null);
+  if(!p||p.v!==1||!p.S||!Array.isArray(p.S.clips)||!p.S.clips.length||!Array.isArray(p.S.subs))return null;
+  p.S.stks=p.S.stks||[];p.files=p.files||{};p.stk=p.stk||{};p.got={};p.extra=[];return p;
+}
+const missing=p=>[...new Set(p.S.clips.map(c=>c.src))].filter(id=>id!=='demo'&&!p.got[id]);
+const fileName=(p,id)=>(p.files[id]||p.S.clips.find(c=>c.src===id)).name;
+function matchScore(m,r){
+  const n=r.meta;if(!m||!!m.photo!==!!n.photo)return 0;
+  if(m.name===n.name&&m.size===n.size)return 2;
+  // 아이폰은 같은 영상도 고를 때마다 이름이나 크기가 달라질 수 있어 길이와 화면 크기로도 맞춰 본다
+  const dim=m.w===n.w&&m.h===n.h;
+  return dim&&(m.photo?m.name===n.name||m.size===n.size:Math.abs(m.dur-n.dur)<0.1)?1:0;
+}
+function resumePrompt(){
+  const p=pending;if(!p)return;const need=missing(p),d=new Date(p.at),p2=n=>String(n).padStart(2,'0');
+  const what=`${d.getMonth()+1}월 ${d.getDate()}일 ${p2(d.getHours())}:${p2(d.getMinutes())}에 하던 작업 · 조각 ${p.S.clips.length}개, 자막 ${p.S.subs.length}개`+(p.S.stks.length?`, 스티커 ${p.S.stks.length}개`:'');
+  ask('지난 작업 이어하기',what+(need.length?'\n\n영상 파일은 저장되지 않아서 같은 파일을 다시 골라야 해요:\n'+need.map(id=>'• '+fileName(p,id)).join('\n'):''),[
+    {t:need.length?'파일 고르고 이어하기':'이어하기',pri:true,fn:()=>need.length?pick():restore()},
+    {t:'나중에'},
+    {t:'지난 작업 지우기',fn:()=>{setPending(null);dropSaved();toast('지난 작업을 지웠어요')}}]);
+}
+function setPending(p){pending=p;$('#resume').hidden=!p}
+async function resumeWith(got){
+  const p=pending;let n=0;const used=new Set();
+  for(const id of missing(p)){let best=null,bs=0;for(const r of got){const s=matchScore(p.files[id],r);if(s>bs){bs=s;best=r}}if(best){p.got[id]=best;used.add(best);n++}}
+  if(!n){
+    const i=await ask('지난 작업에 쓴 파일이 아니에요','새로 시작하면 저장해 둔 지난 작업은 지워지고, 지금 고른 파일로 시작해요.',[{t:'파일 다시 고르기',pri:true,fn:()=>pick()},{t:'새로 시작'}]);
+    if(i===1){setPending(null);insertLoaded(got)}else got.forEach(r=>URL.revokeObjectURL(r.url));
+    return;
+  }
+  p.extra.push(...got.filter(r=>!used.has(r)));
+  const need=missing(p);
+  if(need.length){
+    const i=await ask(`파일 ${need.length}개가 더 필요해요`,need.map(id=>'• '+fileName(p,id)).join('\n'),[{t:'마저 고르기',pri:true,fn:()=>pick()},{t:'없는 조각은 빼고 이어하기'}]);
+    if(i!==1)return;
+  }
+  restore();
+}
+function restore(){
+  const p=pending;if(!p)return;setPending(null);
+  for(const id in p.got)register(p.got[id],id);
+  for(const key in p.stk){if(STK[key])continue;const o={...p.stk[key],tags:[]};STK[key]=o;
+    if(o.net)ensureNet(key).then(()=>dirty=true);else{const img=new Image();img.onload=()=>dirty=true;img.src=o.src;o.img=img;o.keep=o.src}}
+  S=p.S;hist=[];fut=[];
+  for(let i=S.clips.length-1;i>=0;i--){const c=S.clips[i];if(c.src!=='demo'&&!p.got[c.src]){const a=startOf(i);rippleRemove(a,a+len(c));S.clips.splice(i,1)}}
+  T=0;after();if(p.extra.length)insertLoaded(p.extra,true);
+  toast('지난 작업을 이어서 열었어요'+(p.extra.length?'. 새 파일은 맨 뒤에 넣었어요':''));
+}
+setInterval(autosave,1500);
+addEventListener('pagehide',autosave);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)autosave()});
+addEventListener('beforeunload',e=>{autosave();if(!hasWork()||JSON.stringify(S)===doneSig)return;e.preventDefault();e.returnValue='편집 내용이 사라질 수 있어요'});
+$('#resume').addEventListener('click',resumePrompt);
 
 // timeline: the playhead stays in the middle and the strip slides under it
 const tl=$('#tl');let OFF=0;
@@ -917,7 +1103,7 @@ function renderTL(){
   const step=[0.5,1,2,5,10,15,30,60,120].find(s=>s*pps>=70)||300;let h='';
   for(let t=0;t<=tot+1e-6;t+=step)h+=`<i style="left:${OFF+t*pps}px">${fmt(t).replace(/\.0$/,'')}</i>`;
   $('#ruler').innerHTML=h;
-  let a=0;$('#laneC').innerHTML=S.clips.map((c,i)=>{const l=len(c),s=`<div class="cb${i===cur?' cur':''}" style="left:${OFF+a*pps}px;width:${Math.max(4,l*pps-2)}px"><canvas></canvas><span>${c.speed!==1?c.speed+'x · ':''}${l.toFixed(1)}초</span></div>`;a+=l;return s}).join('');
+  let a=0;$('#laneC').innerHTML=S.clips.map((c,i)=>{const l=len(c),s=`<div class="cb${i===cur?' cur':''}${noPicture(c)?' bad':''}" style="left:${OFF+a*pps}px;width:${Math.max(4,l*pps-2)}px"><canvas></canvas><span>${noPicture(c)?'화면 안 나옴 · ':''}${c.speed!==1?c.speed+'x · ':''}${l.toFixed(1)}초</span></div>`;a+=l;return s}).join('');
   $$('#laneC .cb').forEach((el,i)=>paintStrip(el.firstChild,S.clips[i],Math.max(4,len(S.clips[i])*pps-2)));
   const act=activeSub();
   $('#laneS').innerHTML=S.subs.map(s=>`<div class="sb${s===act?' act':''}" data-id="${s.id}" style="left:${OFF+s.start*pps}px;width:${Math.max(16,s.dur*pps)}px">${esc(s.text)}<span class="rz"></span></div>`).join('');
@@ -925,8 +1111,8 @@ function renderTL(){
   $('#tot').textContent='총 '+fmt(total());
   wantScroll=true;dirty=true;
 }
-let lastSet=-9;
-tl.addEventListener('scroll',()=>{if(Math.abs(tl.scrollLeft-lastSet)<2||Math.abs(tl.scrollLeft-T*pps)<1.5)return;if(playing)pause();seek(tl.scrollLeft/pps,true)},{passive:true});
+let lastSet=-9,pinch=null;
+tl.addEventListener('scroll',()=>{if(pinch||Math.abs(tl.scrollLeft-lastSet)<2||Math.abs(tl.scrollLeft-T*pps)<1.5)return;if(playing)pause();seek(tl.scrollLeft/pps,true)},{passive:true});
 let drag=null;
 $('#tlin').addEventListener('pointerdown',e=>{
   const sb=e.target.closest('.sb,.mb');
@@ -949,7 +1135,24 @@ let phd=null;const ph=$('#ph');
 ph.addEventListener('pointerdown',e=>{e.preventDefault();ph.setPointerCapture(e.pointerId);if(playing)pause();phd={x:e.clientX,t:T}});
 ph.addEventListener('pointermove',e=>{if(phd)seek(phd.t+(e.clientX-phd.x)/pps)});
 ph.addEventListener('pointerup',()=>phd=null);ph.addEventListener('pointercancel',()=>phd=null);
-const zoom=f=>{pps=clamp(pps*f,8,400);renderTL()};
+const setZoom=v=>{pps=clamp(v,8,400);renderTL();tl.scrollLeft=T*pps;lastSet=tl.scrollLeft},zoom=f=>setZoom(pps*f);
+// 두 손가락으로 벌리면 재생선을 가운데 두고 확대·축소. 한 손가락 끌기는 그대로 둔다.
+const gap=e=>Math.max(20,Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY)),tlw=$('#tlw');
+tlw.addEventListener('touchstart',e=>{
+  if(e.touches.length!==2)return;if(e.cancelable)e.preventDefault();if(playing)pause();
+  if(drag){if(drag.moved){drag.s.start=drag.st;drag.s.dur=drag.du;hist.pop()}drag=null}phd=null;
+  pinch={d:gap(e),p:pps,want:pps,raf:0};
+  // 확대하면 조각이 새로 그려져 손가락이 닿은 요소가 사라진다. 그래도 신호가 오도록 그 요소에도 직접 붙인다.
+  for(const t of e.touches){t.target.addEventListener('touchmove',movePinch,{passive:false});for(const ev of ['touchend','touchcancel'])t.target.addEventListener(ev,endPinch)}
+},{passive:false});
+function movePinch(e){
+  if(!pinch||e.touches.length<2)return;if(e.cancelable)e.preventDefault();pinch.want=pinch.p*gap(e)/pinch.d;
+  if(!pinch.raf)pinch.raf=requestAnimationFrame(()=>{if(pinch){pinch.raf=0;setZoom(pinch.want)}});
+}
+function endPinch(e){if(pinch&&e.touches.length<2){const w=pinch.want;pinch=null;setZoom(w)}}
+tlw.addEventListener('touchmove',movePinch,{passive:false});
+tlw.addEventListener('touchend',endPinch);tlw.addEventListener('touchcancel',endPinch);
+tlw.addEventListener('gesturestart',e=>e.preventDefault());
 $('#zi').addEventListener('click',()=>zoom(1.5));$('#zo').addEventListener('click',()=>zoom(1/1.5));
 tl.addEventListener('wheel',e=>{if(e.ctrlKey||e.metaKey){e.preventDefault();zoom(e.deltaY<0?1.15:1/1.15)}},{passive:false});
 new ResizeObserver(()=>renderTL()).observe(tl);
@@ -975,7 +1178,7 @@ function openTool(t,show){
   if(mobile()&&!show&&tool===t&&document.body.classList.contains('sheet')){closeSheet();return}
   tool=t;$$('#tools button').forEach(b=>b.classList.toggle('cur',b.dataset.tool===t));
   $$('.insp > .sec').forEach(s=>s.hidden=s.id!=='t-'+t);$('#ihT').textContent=TOOLN[t];
-  if(mobile())document.body.classList.add('sheet');$('#insp').scrollTop=0;
+  document.body.classList.toggle('tlk',t==='cut'||t==='speed');if(mobile())document.body.classList.add('sheet');$('#insp').scrollTop=0;
 }
 function closeSheet(){document.body.classList.remove('sheet');$$('#tools button').forEach(b=>b.classList.remove('cur'));renderTL()}
 $('#tools').addEventListener('click',e=>{const b=e.target.closest('[data-tool]');if(b)openTool(b.dataset.tool)});
@@ -1033,7 +1236,7 @@ document.addEventListener('dragover',e=>{e.preventDefault();document.body.classL
 document.addEventListener('dragleave',e=>{if(!e.relatedTarget)document.body.classList.remove('dragging')});
 document.addEventListener('drop',e=>{e.preventDefault();document.body.classList.remove('dragging');if(e.dataTransfer.files.length)addFiles(e.dataTransfer.files)});
 document.addEventListener('keydown',e=>{
-  if(exporting||tin)return;const tg=e.target.tagName,typing=tg==='TEXTAREA'||tg==='SELECT'||(tg==='INPUT'&&e.target.type!=='range'&&e.target.type!=='checkbox');
+  if(exporting||tin||msgDone)return;const tg=e.target.tagName,typing=tg==='TEXTAREA'||tg==='SELECT'||(tg==='INPUT'&&e.target.type!=='range'&&e.target.type!=='checkbox');
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&!typing){e.preventDefault();e.shiftKey?redo():undo();return}
   if(typing||e.ctrlKey||e.metaKey||e.altKey||e.isComposing)return;
   const k=e.key;
@@ -1055,34 +1258,71 @@ function hookAudio(){
   audio.ac.resume();return audio.dest.stream;
 }
 function pickMime(){const list=['video/mp4;codecs=avc1.640028,mp4a.40.2','video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4;codecs=avc1,mp4a','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'];return list.find(m=>window.MediaRecorder&&MediaRecorder.isTypeSupported(m))||''}
-let rec=null,outBlob=null,outExt='mp4',cancelled=false,exTimer=0;
-async function exportVideo(){
-  if(!S.clips.length)return toast('먼저 영상을 불러와 주세요');
-  if(!window.MediaRecorder||!cv.captureStream)return toast('이 브라우저는 영상 내보내기를 지원하지 않아요. 크롬이나 엣지에서 열어주세요');
-  pause();const mime=pickMime();outExt=mime.includes('mp4')?'mp4':'webm';cancelled=false;outBlob=null;
-  $('#ex').hidden=false;$('#exh').textContent='내보내는 중';$('#exv').hidden=true;$('#exsave').hidden=true;$('#exbarW').hidden=false;$('#excancel').textContent='취소';$('#exbar').style.width='0';
-  $('#exp').textContent='영상을 처음부터 끝까지 재생하며 녹화해요 ('+fmt(total())+' 걸려요). 이 탭을 열어둔 채 기다려 주세요.';
-  try{await document.fonts.load(fontCss(O.size))}catch(e){}
-  const stream=cv.captureStream(30);try{stream.getVideoTracks().forEach(t=>t.contentHint='detail')}catch(e){}
-  if(S.clips.some(c=>c.src!=='demo')&&!O.mute){const as=hookAudio();if(as)as.getAudioTracks().forEach(t=>stream.addTrack(t))}
-  const chunks=[];
-  try{rec=new MediaRecorder(stream,{mimeType:mime||undefined,videoBitsPerSecond:20e6,audioBitsPerSecond:160000})}catch(e){$('#exp').textContent='녹화를 시작하지 못했어요: '+e.message;return}
-  rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
-  rec.onstop=()=>{clearInterval(exTimer);exporting=false;stream.getVideoTracks().forEach(t=>t.stop());if(cancelled){$('#ex').hidden=true;return}
-    outBlob=new Blob(chunks,{type:mime||'video/webm'});const v=$('#exv');if(v.src)URL.revokeObjectURL(v.src);v.src=URL.createObjectURL(outBlob);v.hidden=false;
-    $('#exh').textContent='완성!';$('#exbarW').hidden=true;$('#exsave').hidden=false;$('#excancel').textContent='닫기';
-    $('#exp').textContent=`1080×1920 · ${(outBlob.size/1048576).toFixed(1)}MB · ${outExt.toUpperCase()}`+(outExt==='webm'?' · 이 브라우저는 MP4 녹화를 지원하지 않아 WebM으로 만들었어요. 최신 크롬이나 사파리에서는 MP4로 나와요.':'')};
-  exporting=true;seek(0);await new Promise(r=>setTimeout(r,350));
-  rec.start(500);endCb=()=>setTimeout(()=>{if(rec&&rec.state!=='inactive')rec.stop()},250);play();
-  exTimer=setInterval(()=>{$('#exbar').style.width=(100*T/Math.max(total(),0.1)).toFixed(1)+'%'},200);
+let ses=null,outBlob=null,outFile=null,outExt='mp4',exSaved=false,wake=null;
+// 화면 꺼짐 방지. 지원하지 않으면 조용히 넘어간다.
+async function keepAwake(my){
+  if(!navigator.wakeLock)return;
+  try{const w=await navigator.wakeLock.request('screen');if(ses===my)wake=w;else w.release()}catch(e){}
 }
-$('#exportBtn').addEventListener('click',exportVideo);
-$('#excancel').addEventListener('click',()=>{if(exporting){cancelled=true;endCb=null;pause();if(rec&&rec.state!=='inactive')rec.stop()}else $('#ex').hidden=true});
+function letSleep(){if(wake){wake.release().catch(()=>{});wake=null}}
+function endSession(){
+  const my=ses;ses=null;exporting=false;holding=false;endCb=null;clearInterval(my.timer);letSleep();pause();
+  if(my.stream)my.stream.getVideoTracks().forEach(t=>t.stop());return my;
+}
+// 끝까지 녹화하지 못한 경우. 녹화된 조각은 버린다.
+function abortExport(title,text){
+  if(!ses)return;const my=endSession();try{if(my.rec&&my.rec.state!=='inactive')my.rec.stop()}catch(e){}
+  if(!title){$('#ex').hidden=true;return}
+  $('#exh').textContent=title;$('#exp').textContent=text;$('#exbarW').hidden=true;$('#exretry').hidden=false;$('#excancel').textContent='닫기';
+}
+function outName(){const d=new Date(),p=n=>String(n).padStart(2,'0');return `숏폼_${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}.${outExt}`}
+function canShareOut(){try{return !window.claude&&matchMedia('(pointer:coarse)').matches&&!!navigator.canShare&&navigator.canShare({files:[outFile]})}catch(e){return false}}
+async function exportVideo(){
+  if(ses)return;if(!S.clips.length)return toast('먼저 영상을 불러와 주세요');
+  if(!window.MediaRecorder||!cv.captureStream)return toast('이 브라우저는 영상 내보내기를 지원하지 않아요. 크롬이나 엣지에서 열어주세요');
+  pause();const dark=[...new Set(S.clips.filter(noPicture).map(c=>c.name))];
+  if(dark.length&&await ask('화면이 안 나오는 영상이 있어요',dark.join(', ')+'\n\n이대로 만들면 이 부분이 검게 나와요.\n\n'+HEVC,[{t:'돌아가기',pri:true},{t:'그래도 만들기'}])!==1)return;
+  const mime=pickMime(),my=ses={rec:null,stream:null,timer:0};outExt=mime.includes('mp4')?'mp4':'webm';outBlob=outFile=null;exSaved=false;exporting=true;keepAwake(my);
+  $('#ex').hidden=false;$('#exh').textContent='내보내는 중';$('#exv').hidden=true;$('#exv').pause();for(const x of ['#exsave','#exshare','#exretry'])$(x).hidden=true;$('#exbarW').hidden=false;$('#excancel').textContent='취소';$('#exbar').style.width='0';
+  $('#exp').textContent='영상을 처음부터 끝까지 재생하며 녹화해요 ('+fmt(total())+' 정도 걸려요). 다른 앱이나 탭으로 넘어가면 녹화가 멈추니 이 화면을 켜 둔 채 기다려 주세요.';
+  const as=S.clips.some(c=>c.src!=='demo')&&!O.mute?hookAudio():null;
+  try{await document.fonts.load(fontCss(O.size))}catch(e){}
+  if(ses!==my)return;
+  const stream=my.stream=cv.captureStream(30);try{stream.getVideoTracks().forEach(t=>t.contentHint='detail')}catch(e){}
+  if(as)as.getAudioTracks().forEach(t=>stream.addTrack(t));
+  const chunks=[];let rec;
+  try{rec=my.rec=new MediaRecorder(stream,{mimeType:mime||undefined,videoBitsPerSecond:20e6,audioBitsPerSecond:160000})}catch(e){return abortExport('녹화를 시작하지 못했어요',e.message)}
+  rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+  rec.onerror=()=>{if(ses===my)abortExport('녹화가 멈췄어요','이 브라우저에서 녹화 중에 문제가 생겼어요. 처음부터 다시 만들어 주세요.')};
+  rec.onstop=()=>{if(ses!==my)return;endSession();
+    outBlob=new Blob(chunks,{type:mime||'video/webm'});outFile=new File([outBlob],outName(),{type:outExt==='mp4'?'video/mp4':'video/webm'});
+    const v=$('#exv');if(v.src)URL.revokeObjectURL(v.src);v.src=URL.createObjectURL(outBlob);v.hidden=false;
+    const sh=canShareOut();$('#exshare').hidden=!sh;$('#exsave').hidden=false;$('#exsave').classList.toggle('pri',!sh);
+    $('#exh').textContent='완성!';$('#exbarW').hidden=true;$('#excancel').textContent='닫기';
+    $('#exp').textContent=`1080×1920 · ${(outBlob.size/1048576).toFixed(1)}MB · ${outExt.toUpperCase()}`+(outExt==='webm'?' · 이 브라우저는 MP4 녹화를 지원하지 않아 WebM으로 만들었어요. 최신 크롬이나 사파리에서는 MP4로 나와요.':'')};
+  seek(0);const v0=vidOf(S.clips[0]);
+  await Promise.all([new Promise(r=>setTimeout(r,350)),v0&&v0.seeking?once(v0,'seeked',4000):0]);
+  if(ses!==my)return;
+  rec.start(500);endCb=()=>setTimeout(()=>{if(ses===my&&rec.state!=='inactive')rec.stop()},250);play();
+  my.timer=setInterval(()=>{$('#exbar').style.width=(100*T/Math.max(total(),0.1)).toFixed(1)+'%'},200);
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&ses)abortExport('녹화가 멈췄어요','다른 화면으로 넘어가서 녹화가 멈췄어요. 처음부터 다시 만들까요?')});
+$('#exportBtn').addEventListener('click',exportVideo);$('#exretry').addEventListener('click',exportVideo);
+$('#excancel').addEventListener('click',async()=>{
+  if(ses)return abortExport();
+  $('#ex').hidden=true;$('#exv').pause();if(!exSaved)return;exSaved=false;if(!hasWork())return;
+  if(await ask('저장해 둔 작업을 지울까요?','영상은 이미 저장했어요. 남겨 두면 다음에 열었을 때 자막과 컷을 이어서 고칠 수 있어요.',[{t:'남겨 두기',pri:true},{t:'지우기'}])===1){savedSig=JSON.stringify(S);dropSaved();toast('저장해 둔 작업을 지웠어요')}
+});
+const markSaved=()=>{exSaved=true;doneSig=JSON.stringify(S)};
+$('#exshare').addEventListener('click',async()=>{
+  if(!outFile)return;
+  try{await navigator.share({files:[outFile]});markSaved()}catch(e){if(!e||e.name!=='AbortError')toast('공유 창을 열지 못했어요. 파일로 저장을 눌러주세요')}
+});
 $('#exsave').addEventListener('click',async()=>{
-  if(!outBlob)return;const d=new Date(),p=n=>String(n).padStart(2,'0');
+  if(!outBlob)return;
   if(!dl){if(window.claude)return toast('이 화면에서는 저장할 수 없어요. claude.ai에서 페이지를 열어 다시 시도해 주세요');
-    const a=document.createElement('a');a.href=URL.createObjectURL(outBlob);a.download=`숏폼_${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}.${outExt}`;document.body.appendChild(a);a.click();a.remove();toast('다운로드 폴더에 저장했어요');return}
-  try{await dl.save({filename:`숏폼_${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}.${outExt}`,data:outBlob});toast('저장했어요')}
+    const a=document.createElement('a');a.href=URL.createObjectURL(outBlob);a.download=outFile.name;document.body.appendChild(a);a.click();a.remove();markSaved();toast('다운로드 폴더에 저장했어요');return}
+  try{await dl.save({filename:outFile.name,data:outBlob});markSaved();toast('저장했어요')}
   catch(e){const c=e&&e.code;toast(c==='declined'?'저장을 취소했어요':c==='rate_limited'?'잠시 후 다시 눌러주세요':c==='host_unavailable'?'이 앱에서는 저장이 안 돼요. 컴퓨터 브라우저에서 열어주세요':'저장하지 못했어요 ('+(c||'오류')+')')}
 });
 if(window.claude&&window.claude.use)window.claude.use('downloads').then(d=>{dl=d}).catch(()=>{});
@@ -1092,6 +1332,7 @@ S.stks=[];
 S.subs=[{t:'오늘의 산책 친구, 보리예요',s:0.6},{t:'꼬리가 멈추질 않아요',s:3.4},{t:'하루 종일 뛰어놀았어요',s:7}].map(o=>({id:uid(),text:o.t,start:o.s,dur:autoDur(o.t),auto:true,sample:true}));
 demoThumbs();syncOpts();renderAll();
 if(!mobile())openTool('text',true);
+setPending(loadSaved());resumePrompt();
 if(document.fonts)document.fonts.load(fontCss(80)).then(()=>dirty=true).catch(()=>{});
 requestAnimationFrame(t=>{last=t;tick(t)});
 }
